@@ -1,669 +1,117 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Friends With Bears Records</title>
-    <meta name="description" content="Friends With Bears Records – home to creaturethief, April Fridae, eliesriot, zaiyo, and zayok. Explore new releases, join our mailing list for free zines and stickers, and get in touch for press, marketing, or music submissions.">
-    <meta name="keywords" content="Friends With Bears Records, creaturethief, April Fridae, eliesriot, zayok, indie music, electronic, hyperpop, record label, music submissions, free zines, stickers, mailing list">
-    <meta name="robots" content="index, follow, noimageindex">
-    <link rel="canonical" href="https://friendswithbears.com">
-    <meta property="og:title" content="Friends With Bears Records">
-    <meta property="og:description" content="Friends With Bears Records – home to creaturethief, April Fridae, eliesriot, zaiyo, and zayok. Explore new releases, join our mailing list, and get in touch.">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://friendswithbears.com">
-    <meta property="og:image" content="https://friendswithbears.com/assets/cover.jpg">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Friends With Bears Records">
-    <meta name="twitter:description" content="Friends With Bears Records – home to creaturethief, April Fridae, eliesriot, zaiyo, and zayok.">
-    <meta name="twitter:image" content="https://friendswithbears.com/assets/cover.jpg">
-
-    <script type="application/ld+json">
-        {
-            "@context": "https://schema.org",
-            "@type": "MusicGroup",
-            "name": "Friends With Bears Records",
-            "description": "Independent record label featuring creaturethief, April Fridae, eliesriot, zaiyo, and zayok.",
-            "url": "https://friendswithbears.com",
-            "genre": ["Electronic", "Indie", "Hyperpop", "Alternative"],
-            "foundingDate": "2021",
-            "member": [
-                { "@type": "MusicGroup", "name": "creaturethief" },
-                { "@type": "MusicGroup", "name": "April Fridae" },
-                { "@type": "MusicGroup", "name": "eliesriot" },
-                { "@type": "MusicGroup", "name": "zaiyo" }
-            ]
-        }
-    </script>
-
-    <link rel="stylesheet" href="/assets/css/main.css">
-    <link rel="stylesheet" href="/assets/css/radio.css">
-    <link rel="stylesheet" href="/assets/css/responsive.css">
-
-    <style>
-        /* Full-screen radio overlay - smooth slide */
-        .radio-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(255, 255, 255, 0.97);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            z-index: 9998;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-
-        .radio-overlay.active {
-            pointer-events: all;
-            opacity: 1;
-        }
-
-        .radio-overlay-content {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            width: 94%;
-            max-width: 1800px;
-            opacity: 0;
-            transform: translateY(20px);
-            transition: opacity 0.5s ease, transform 0.5s ease;
-        }
-
-        .radio-overlay.active .radio-overlay-content {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        .radio-overlay .player-header {
-            width: 100%;
-            padding: 0.75rem 0 0.5rem 0;
-            font-size: 0.75rem;
-        }
-
-        .radio-overlay .player-header .play-btn .icon {
-            font-size: 0.7rem;
-        }
-
-        .radio-overlay .player-header .radio-label {
-            font-size: 0.75rem;
-        }
-
-        .radio-overlay .player-header .radio-label .dot {
-            width: 6px;
-            height: 6px;
-        }
-
-        .radio-overlay .player-header .now-playing {
-            font-size: 0.75rem;
-        }
-
-        .radio-overlay .overlay-footer {
-            position: absolute;
-            bottom: 0.75rem;
-            left: 3%;
-            font-size: 0.75rem;
-            color: #999;
-            font-family: system-ui, -apple-system, sans-serif;
-            opacity: 0;
-            transition: opacity 0.6s ease 0.4s;
-        }
-
-        .radio-overlay.active .overlay-footer {
-            opacity: 1;
-        }
-
-        .radio-overlay .overlay-footer a {
-            color: #999;
-            text-decoration: none;
-        }
-
-        .radio-overlay .overlay-footer a:hover {
-            color: #444;
-            text-decoration: underline;
-        }
-
-        .main-fold-btn.hidden {
-            opacity: 0 !important;
-            pointer-events: none;
-            transition: opacity 0.3s ease;
-        }
-
-        .fold-btn {
-            cursor: pointer;
-            background: none;
-            border: none;
-            font-family: 'CustomHeader', system-ui, -apple-system, sans-serif;
-            color: #999;
-            transition: color 0.2s ease, opacity 0.3s ease;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 0.2rem 0.5rem;
-            margin-top: 0.1rem;
-            z-index: 10;
-            opacity: 0;
-        }
-
-        .fold-btn:hover {
-            color: #292929;
-            opacity: 1;
-        }
-
-        .player-header-wrapper:hover .fold-btn {
-            opacity: 1;
-        }
-
-        .radio-overlay.active .fold-btn {
-            opacity: 1;
-        }
-
-        .fold-btn .fold-icon {
-            font-size: 1.4rem;
-            line-height: 1;
-            display: inline-block;
-            transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.4, 1);
-            transform: rotate(90deg);
-        }
-
-        .fold-btn .fold-icon.rotated {
-            transform: rotate(270deg);
-        }
-
-        .radio-overlay .fold-btn {
-            margin-top: 2rem;
-            color: #999;
-            opacity: 1;
-        }
-
-        .radio-overlay .fold-btn:hover {
-            color: #292929;
-        }
-
-        .radio-overlay .fold-btn .fold-icon {
-            font-size: 1.4rem;
-            transform: rotate(90deg);
-            transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.4, 1);
-        }
-
-        .radio-overlay.active .fold-btn .fold-icon {
-            transform: rotate(270deg);
-        }
-
-        .player-header-wrapper {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            width: 94%;
-            max-width: 1800px;
-            margin: 0 auto;
-            transition: opacity 0.3s ease;
-            position: relative;
-            z-index: 1;
-        }
-
-        .player-header-wrapper.hidden {
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        .player-header {
-            width: 100%;
-        }
-
-        .wheel-container .footer {
-            position: relative;
-            z-index: 1;
-            padding: 0.5rem 0;
-        }
-
-        /* ===== MOBILE: Fold button always visible, footer hidden ===== */
-        @media (max-width: 768px) {
-            .player-header-wrapper .fold-btn {
-                opacity: 1 !important;
-                pointer-events: auto !important;
-            }
-            .player-header-wrapper .fold-btn:hover {
-                opacity: 1 !important;
-            }
-
-            /* Hide main footer on mobile */
-            .wheel-container .footer {
-                display: none !important;
-            }
-
-            /* Hide overlay footer on mobile */
-            .radio-overlay .overlay-footer {
-                display: none !important;
-            }
-        }
-
-        /* ===== ADDED: Rounded corners for album covers ===== */
-        .album-square {
-            border-radius: 12px;
-            overflow: hidden;
-        }
-
-        .album-square .cover-layer {
-            border-radius: 12px;
-        }
-
-        @media (max-width: 640px) {
-            .album-square {
-                border-radius: 8px;
-            }
-            .album-square .cover-layer {
-                border-radius: 8px;
-            }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Friends With Bears Records</title>
+<meta name="description" content="Friends With Bears Records">
+<meta property="og:title" content="Friends With Bears Records">
+<meta property="og:image" content="https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/93/f6/c0/93f6c044-24d7-aa5f-3f74-21c8efac281b/1797363.jpg/1000x1000bb.jpg">
+<link rel="alternate" type="application/rss+xml" title="Friends With Bears Records" href="feed.xml">
+<link rel="stylesheet" href="style.css?v=17971207421797120742">
 </head>
 <body>
-    <div class="wheel-container" id="container">
-
-        <!-- PLAYER HEADER WITH FOLD BUTTON -->
-        <div class="player-header-wrapper" id="mainHeaderWrapper">
-            <div class="player-header" id="playerHeader">
-                <div class="radio-group">
-                    <span class="radio-label">
-                        <span class="dot"></span>
-                        RADIO
-                    </span>
-                    <button class="play-btn" id="playBtn" aria-label="Play / Pause">
-                        <span class="icon" id="playIcon">▶</span>
-                    </button>
-                </div>
-                <div class="line"></div>
-                <span class="now-playing" id="nowPlaying">
-                    <span class="status-msg">Loading radio...</span>
-                </span>
-            </div>
-            <button class="fold-btn main-fold-btn" id="foldDownBtn" aria-label="Expand radio">
-                <span class="fold-icon" id="foldIcon">&gt;</span>
-            </button>
+<h1 class="sr">Friends With Bears Records</h1>
+<main id="deck">
+<section class="layer view-carousel" aria-label="Releases">
+  <div class="stage">
+    <ul class="ring">
+      <li data-title="pickup" data-artist="creaturethief" data-date="2026-12-11" data-type="single"><a href="https://music.apple.com/us/album/pickup-single/6845347979" target="_blank" rel="noopener"><span class="ring-reflection"><span class="ring-crop"><img src="https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/93/f6/c0/93f6c044-24d7-aa5f-3f74-21c8efac281b/1797363.jpg/1000x1000bb.jpg" alt="creaturethief — pickup" draggable="false"></span></span></a></li>
+    <li data-title="Three leaf clover" data-artist="pestworldwide" data-date="2026-11-16" data-type="album"><a href="https://music.apple.com/us/album/three-leaf-clover/6829082651" target="_blank" rel="noopener"><span class="ring-reflection"><span class="ring-crop"><img src="https://cdn-images.dzcdn.net/images/cover/28d92ee518325805af1b57ae36ca9274/1000x1000-000000-80-0-0.jpg" alt="pestworldwide — Three leaf clover" draggable="false"></span></span></a></li>
+    <li data-title="Meet god like that" data-artist="pestworldwide" data-date="2026-11-09" data-type="single"><a href="https://music.apple.com/us/album/meet-god-like-that-single/6829108114" target="_blank" rel="noopener"><span class="ring-reflection"><span class="ring-crop"><img src="https://cdn-images.dzcdn.net/images/cover/28d92ee518325805af1b57ae36ca9274/1000x1000-000000-80-0-0.jpg" alt="pestworldwide — Meet god like that" draggable="false"></span></span></a></li>
+    <li data-title="soundwav" data-artist="zaiyo" data-date="2026-10-30" data-type="ep"><a href="https://music.apple.com/us/album/soundwav-ep/6827990844" target="_blank" rel="noopener"><span class="ring-reflection"><span class="ring-crop"><img src="https://cdn-images.dzcdn.net/images/cover/4ed2759c9c2707f7aa6f900ac0c698e5/1000x1000-000000-80-0-0.jpg" alt="zaiyo — soundwav" draggable="false"></span></span></a></li>
+    <li data-title="say goodbye (something like that)" data-artist="zaiyo" data-date="2026-10-16" data-type="single"><a href="https://music.apple.com/us/album/say-goodbye-something-like-that-single/6821406161" target="_blank" rel="noopener"><span class="ring-reflection"><span class="ring-crop"><img src="https://cdn-images.dzcdn.net/images/cover/fc4c56884771250c09594978e4be2a55/1000x1000-000000-80-0-0.jpg" alt="zaiyo — say goodbye (something like that)" draggable="false"></span></span></a></li>
+    <li data-title="wassup" data-artist="April Fridae" data-date="2026-09-25" data-type="single"><a href="https://music.apple.com/us/album/wassup-single/6812159054" target="_blank" rel="noopener"><span class="ring-reflection"><span class="ring-crop"><img src="https://cdn-images.dzcdn.net/images/cover/d291b270a1d5f5d623cd5915d1c1d4e4/1000x1000-000000-80-0-0.jpg" alt="April Fridae — wassup" draggable="false"></span></span></a></li>
+    <li data-title="right now" data-artist="April Fridae" data-date="2026-08-26" data-type="single"><a href="https://music.apple.com/us/album/right-now-single/6801142455" target="_blank" rel="noopener"><span class="ring-reflection"><span class="ring-crop"><img src="https://cdn-images.dzcdn.net/images/cover/d291b270a1d5f5d623cd5915d1c1d4e4/1000x1000-000000-80-0-0.jpg" alt="April Fridae — right now" draggable="false"></span></span></a></li>
+    <li data-title="DYING TO LIVE" data-artist="eliesriot" data-date="2026-02-06" data-type="album"><a href="https://music.apple.com/us/album/dying-to-live/6807608276" target="_blank" rel="noopener"><span class="ring-reflection"><span class="ring-crop"><img src="https://cdn-images.dzcdn.net/images/cover/7e6631003ebd7de70207bfd6d245fe73/1000x1000-000000-80-0-0.jpg" alt="eliesriot — DYING TO LIVE" draggable="false"></span></span></a></li>
+    <li data-title="CT-24" data-artist="creaturethief" data-date="2025-12-26" data-type="ep"><a href="https://music.apple.com/us/album/ct-24-ep/6807608150" target="_blank" rel="noopener"><span class="ring-reflection"><span class="ring-crop"><img src="https://cdn-images.dzcdn.net/images/cover/43deab46540200d29ed6ba2d1a132afc/1000x1000-000000-80-0-0.jpg" alt="creaturethief — CT-24" draggable="false"></span></span></a></li>
+    <li data-title="getting by" data-artist="April Fridae" data-date="2025-10-12" data-type="single"><a href="https://music.apple.com/us/album/getting-by-single/6807607794" target="_blank" rel="noopener"><span class="ring-reflection"><span class="ring-crop"><img src="https://cdn-images.dzcdn.net/images/cover/b58eafca684e411f80f45325cf7fc126/1000x1000-000000-80-0-0.jpg" alt="April Fridae — getting by" draggable="false"></span></span></a></li>
+    <li data-title="....Then you lay waste to the world" data-artist="zayok" data-date="2025-06-13" data-type="album"><a href="https://music.apple.com/us/album/then-you-lay-waste-to-the-world/6807608409" target="_blank" rel="noopener"><span class="ring-reflection"><span class="ring-crop"><img src="https://cdn-images.dzcdn.net/images/cover/ef34840cc746c6858993e52072794453/1000x1000-000000-80-0-0.jpg" alt="zayok — ....Then you lay waste to the world" draggable="false"></span></span></a></li>
+    <li data-title="hatchback" data-artist="April Fridae" data-date="2025-05-25" data-type="single"><a href="https://music.apple.com/us/album/hatchback-single/6807608048" target="_blank" rel="noopener"><span class="ring-reflection"><span class="ring-crop"><img src="https://cdn-images.dzcdn.net/images/cover/b58eafca684e411f80f45325cf7fc126/1000x1000-000000-80-0-0.jpg" alt="April Fridae — hatchback" draggable="false"></span></span></a></li>
+    <li data-title="All eyes on me EP" data-artist="zayok" data-date="2025-02-07" data-type="ep"><a href="https://music.apple.com/us/album/all-eyes-on-me-ep-ep/6807608145" target="_blank" rel="noopener"><span class="ring-reflection"><span class="ring-crop"><img src="https://cdn-images.dzcdn.net/images/cover/bea7dce910116a2d576a11e2de71a0c9/1000x1000-000000-80-0-0.jpg" alt="zayok — All eyes on me EP" draggable="false"></span></span></a></li>
+    <li data-title="Do You Miss Me When You Think of San Francisco" data-artist="Stargirl Mare" data-date="2024-09-25" data-type="single"><a href="https://music.apple.com/us/album/do-you-miss-me-when-you-think-of-san-francisco-single/1769699105" target="_blank" rel="noopener"><span class="ring-reflection"><span class="ring-crop"><img src="https://cdn-images.dzcdn.net/images/cover/0b9bacbe947a893194dcf9f693e18dcc/1000x1000-000000-80-0-0.jpg" alt="Stargirl Mare — Do You Miss Me When You Think of San Francisco" draggable="false"></span></span></a></li>
+    <li data-title="They Know You" data-artist="Stargirl Mare" data-date="2024-09-19" data-type="single"><a href="https://music.apple.com/us/album/they-know-you-single/1769586721" target="_blank" rel="noopener"><span class="ring-reflection"><span class="ring-crop"><img src="https://cdn-images.dzcdn.net/images/cover/62d4990a85e49190899d5a68c0e48f8d/1000x1000-000000-80-0-0.jpg" alt="Stargirl Mare — They Know You" draggable="false"></span></span></a></li>
+    <li data-title="you&#39;d rather die" data-artist="Stargirl Mare" data-date="2024-07-11" data-type="single"><a href="https://music.apple.com/us/album/youd-rather-die-single/1756886511" target="_blank" rel="noopener"><span class="ring-reflection"><span class="ring-crop"><img src="https://cdn-images.dzcdn.net/images/cover/31ff96a0094b8a6a1d8f72c926a340f5/1000x1000-000000-80-0-0.jpg" alt="Stargirl Mare — you&#39;d rather die" draggable="false"></span></span></a></li>
+    <li data-title="picking up the pieces" data-artist="Stargirl Mare" data-date="2024-06-20" data-type="single"><a href="https://music.apple.com/us/album/picking-up-the-pieces-single/1753196019" target="_blank" rel="noopener"><span class="ring-reflection"><span class="ring-crop"><img src="https://cdn-images.dzcdn.net/images/cover/f953eeae30658d8b9fc30f21e333c55d/1000x1000-000000-80-0-0.jpg" alt="Stargirl Mare — picking up the pieces" draggable="false"></span></span></a></li>
+    <li data-title="Dolly Dahlia" data-artist="Stargirl Mare" data-date="2024-06-13" data-type="single"><a href="https://music.apple.com/us/album/dolly-dahlia-single/1751755076" target="_blank" rel="noopener"><span class="ring-reflection"><span class="ring-crop"><img src="https://cdn-images.dzcdn.net/images/cover/aca2201f3162d246924401087eb0da0f/1000x1000-000000-80-0-0.jpg" alt="Stargirl Mare — Dolly Dahlia" draggable="false"></span></span></a></li>
+    <li data-title="Cinderella" data-artist="Stargirl Mare" data-date="2024-06-06" data-type="single"><a href="https://music.apple.com/us/album/cinderella-single/1748903095" target="_blank" rel="noopener"><span class="ring-reflection"><span class="ring-crop"><img src="https://cdn-images.dzcdn.net/images/cover/dc4396b64bc6df78bfa8c71f5422cbc3/1000x1000-000000-80-0-0.jpg" alt="Stargirl Mare — Cinderella" draggable="false"></span></span></a></li>
+    <li data-title="i don&#39;t need u" data-artist="Stargirl Mare" data-date="2024-05-30" data-type="single"><a href="https://music.apple.com/us/album/i-dont-need-u-single/1743580024" target="_blank" rel="noopener"><span class="ring-reflection"><span class="ring-crop"><img src="https://cdn-images.dzcdn.net/images/cover/4888d0978e4469e6f6a3da67a558635e/1000x1000-000000-80-0-0.jpg" alt="Stargirl Mare — i don&#39;t need u" draggable="false"></span></span></a></li>
+    <li data-title="i don&#39;t wanna do this anymore" data-artist="Stargirl Mare" data-date="2024-05-16" data-type="single"><a href="https://music.apple.com/us/album/i-dont-wanna-do-this-anymore-single/1743949926" target="_blank" rel="noopener"><span class="ring-reflection"><span class="ring-crop"><img src="https://cdn-images.dzcdn.net/images/cover/b8fb4ffb953d942616a01e2dc3ef25fb/1000x1000-000000-80-0-0.jpg" alt="Stargirl Mare — i don&#39;t wanna do this anymore" draggable="false"></span></span></a></li>
+    <li data-title="wannabe" data-artist="Stargirl Mare" data-date="2024-05-09" data-type="single"><a href="https://music.apple.com/us/album/wannabe-single/1743579408" target="_blank" rel="noopener"><span class="ring-reflection"><span class="ring-crop"><img src="https://cdn-images.dzcdn.net/images/cover/44fbc4c7af5e7c66a4090d6028e0c9ce/1000x1000-000000-80-0-0.jpg" alt="Stargirl Mare — wannabe" draggable="false"></span></span></a></li>
+    <li data-title="miss what you&#39;re lacking" data-artist="Stargirl Mare" data-date="2024-05-02" data-type="single"><a href="https://music.apple.com/us/album/miss-what-youre-lacking-single/1743580165" target="_blank" rel="noopener"><span class="ring-reflection"><span class="ring-crop"><img src="https://cdn-images.dzcdn.net/images/cover/df3eb59065f3259528243f493cbaa71a/1000x1000-000000-80-0-0.jpg" alt="Stargirl Mare — miss what you&#39;re lacking" draggable="false"></span></span></a></li>
+    <li data-title="fzwl/moreheart*" data-artist="zayok" data-date="2024-04-19" data-type="ep"><a href="https://music.apple.com/us/album/fzwl-moreheart-ep/6807607943" target="_blank" rel="noopener"><span class="ring-reflection"><span class="ring-crop"><img src="https://cdn-images.dzcdn.net/images/cover/df0d6745f62eff81a1b1143d10262ebd/1000x1000-000000-80-0-0.jpg" alt="zayok — fzwl/moreheart*" draggable="false"></span></span></a></li>
+    <li data-title="Valentine" data-artist="Stargirl Mare" data-date="2024-02-14" data-type="single"><a href="https://music.apple.com/us/album/valentine-single/1731253926" target="_blank" rel="noopener"><span class="ring-reflection"><span class="ring-crop"><img src="https://cdn-images.dzcdn.net/images/cover/3b358fbdb31e740aa71a1cdc13149cbb/1000x1000-000000-80-0-0.jpg" alt="Stargirl Mare — Valentine" draggable="false"></span></span></a></li>
+    <li data-title="Inside Voice" data-artist="Stargirl Mare" data-date="2023-12-16" data-type="ep"><a href="https://music.apple.com/us/album/inside-voice-ep/1727510463" target="_blank" rel="noopener"><span class="ring-reflection"><span class="ring-crop"><img src="https://cdn-images.dzcdn.net/images/cover/3254f74e5350d0a2ce5fb0c5170ec07d/1000x1000-000000-80-0-0.jpg" alt="Stargirl Mare — Inside Voice" draggable="false"></span></span></a></li>
+    <li data-title="Garden Tapes" data-artist="Stargirl Mare" data-date="2023-09-15" data-type="ep"><a href="https://music.apple.com/us/album/garden-tapes-ep/1707433281" target="_blank" rel="noopener"><span class="ring-reflection"><span class="ring-crop"><img src="https://cdn-images.dzcdn.net/images/cover/8ea9b54f073359de3797d5b408369858/1000x1000-000000-80-0-0.jpg" alt="Stargirl Mare — Garden Tapes" draggable="false"></span></span></a></li>
+    <li data-title="The Sun Will Come Up Again" data-artist="Stargirl Mare" data-date="2023-08-25" data-type="single"><a href="https://music.apple.com/us/album/the-sun-will-come-up-again-single/1703237106" target="_blank" rel="noopener"><span class="ring-reflection"><span class="ring-crop"><img src="https://cdn-images.dzcdn.net/images/cover/5d5b24ab7cdf581adfcb748f66fb21ad/1000x1000-000000-80-0-0.jpg" alt="Stargirl Mare — The Sun Will Come Up Again" draggable="false"></span></span></a></li>
+    <li data-title="down or not" data-artist="plugp" data-date="2023-06-08" data-type="single"><a href="https://music.apple.com/us/album/down-or-not-single/1687574916" target="_blank" rel="noopener"><span class="ring-reflection"><span class="ring-crop"><img src="https://cdn-images.dzcdn.net/images/cover/b0a866d61d4dcb5830d3b41fe09bf09c/1000x1000-000000-80-0-0.jpg" alt="plugp — down or not" draggable="false"></span></span></a></li>
+    <li data-title="Is It Already Over?" data-artist="Stargirl Mare" data-date="2023-06-02" data-type="ep"><a href="https://music.apple.com/us/album/is-it-already-over-ep/1689310566" target="_blank" rel="noopener"><span class="ring-reflection"><span class="ring-crop"><img src="https://cdn-images.dzcdn.net/images/cover/8717504f7d41e627b4c1654471440fd5/1000x1000-000000-80-0-0.jpg" alt="Stargirl Mare — Is It Already Over?" draggable="false"></span></span></a></li>
+    <li data-title="Sharpshooter 35 mm" data-artist="Stargirl Mare" data-date="2023-05-26" data-type="single"><a href="https://music.apple.com/us/album/sharpshooter-35-mm-single/1689199664" target="_blank" rel="noopener"><span class="ring-reflection"><span class="ring-crop"><img src="https://cdn-images.dzcdn.net/images/cover/dafaa590e9385ed625343ef3b04c1fe8/1000x1000-000000-80-0-0.jpg" alt="Stargirl Mare — Sharpshooter 35 mm" draggable="false"></span></span></a></li>
+    <li data-title="just in case" data-artist="plugp" data-date="2023-04-21" data-type="single"><a href="https://music.apple.com/us/album/just-in-case-single/1680296077" target="_blank" rel="noopener"><span class="ring-reflection"><span class="ring-crop"><img src="https://cdn-images.dzcdn.net/images/cover/6121b07f27b9abd97981f2b593a2ef7c/1000x1000-000000-80-0-0.jpg" alt="plugp — just in case" draggable="false"></span></span></a></li>
+    </ul>
+  </div>
+  <div class="info" role="button" tabindex="0" aria-label="Open release details"><p class="i-title"></p><p class="i-artist"></p></div>
+</section>
+<section class="layer view-grid" aria-label="All releases" inert>
+  <ul class="grid">
+    <li data-i="0" data-artist="creaturethief"><a href="https://music.apple.com/us/album/pickup-single/6845347979" target="_blank" rel="noopener"><span class="g-cover"><img src="https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/93/f6/c0/93f6c044-24d7-aa5f-3f74-21c8efac281b/1797363.jpg/1000x1000bb.jpg" alt="creaturethief — pickup" decoding="async" width="600" height="600" draggable="false"></span><span class="g-title">pickup</span><span class="g-artist">creaturethief</span></a></li>
+    <li data-i="1" data-artist="pestworldwide"><a href="https://music.apple.com/us/album/three-leaf-clover/6829082651" target="_blank" rel="noopener"><span class="g-cover"><img src="https://cdn-images.dzcdn.net/images/cover/28d92ee518325805af1b57ae36ca9274/1000x1000-000000-80-0-0.jpg" alt="pestworldwide — Three leaf clover" decoding="async" width="600" height="600" draggable="false"></span><span class="g-title">Three leaf clover</span><span class="g-artist">pestworldwide</span></a></li>
+    <li data-i="2" data-artist="pestworldwide"><a href="https://music.apple.com/us/album/meet-god-like-that-single/6829108114" target="_blank" rel="noopener"><span class="g-cover"><img src="https://cdn-images.dzcdn.net/images/cover/28d92ee518325805af1b57ae36ca9274/1000x1000-000000-80-0-0.jpg" alt="pestworldwide — Meet god like that" decoding="async" width="600" height="600" draggable="false"></span><span class="g-title">Meet god like that</span><span class="g-artist">pestworldwide</span></a></li>
+    <li data-i="3" data-artist="zaiyo"><a href="https://music.apple.com/us/album/soundwav-ep/6827990844" target="_blank" rel="noopener"><span class="g-cover"><img src="https://cdn-images.dzcdn.net/images/cover/4ed2759c9c2707f7aa6f900ac0c698e5/1000x1000-000000-80-0-0.jpg" alt="zaiyo — soundwav" decoding="async" width="600" height="600" draggable="false"></span><span class="g-title">soundwav</span><span class="g-artist">zaiyo</span></a></li>
+    <li data-i="4" data-artist="zaiyo"><a href="https://music.apple.com/us/album/say-goodbye-something-like-that-single/6821406161" target="_blank" rel="noopener"><span class="g-cover"><img src="https://cdn-images.dzcdn.net/images/cover/fc4c56884771250c09594978e4be2a55/1000x1000-000000-80-0-0.jpg" alt="zaiyo — say goodbye (something like that)" decoding="async" width="600" height="600" draggable="false"></span><span class="g-title">say goodbye (something like that)</span><span class="g-artist">zaiyo</span></a></li>
+    <li data-i="5" data-artist="April Fridae"><a href="https://music.apple.com/us/album/wassup-single/6812159054" target="_blank" rel="noopener"><span class="g-cover"><img src="https://cdn-images.dzcdn.net/images/cover/d291b270a1d5f5d623cd5915d1c1d4e4/1000x1000-000000-80-0-0.jpg" alt="April Fridae — wassup" decoding="async" width="600" height="600" draggable="false"></span><span class="g-title">wassup</span><span class="g-artist">April Fridae</span></a></li>
+    <li data-i="6" data-artist="April Fridae"><a href="https://music.apple.com/us/album/right-now-single/6801142455" target="_blank" rel="noopener"><span class="g-cover"><img src="https://cdn-images.dzcdn.net/images/cover/d291b270a1d5f5d623cd5915d1c1d4e4/1000x1000-000000-80-0-0.jpg" alt="April Fridae — right now" decoding="async" width="600" height="600" draggable="false"></span><span class="g-title">right now</span><span class="g-artist">April Fridae</span></a></li>
+    <li data-i="7" data-artist="eliesriot"><a href="https://music.apple.com/us/album/dying-to-live/6807608276" target="_blank" rel="noopener"><span class="g-cover"><img src="https://cdn-images.dzcdn.net/images/cover/7e6631003ebd7de70207bfd6d245fe73/1000x1000-000000-80-0-0.jpg" alt="eliesriot — DYING TO LIVE" decoding="async" width="600" height="600" draggable="false"></span><span class="g-title">DYING TO LIVE</span><span class="g-artist">eliesriot</span></a></li>
+    <li data-i="8" data-artist="creaturethief"><a href="https://music.apple.com/us/album/ct-24-ep/6807608150" target="_blank" rel="noopener"><span class="g-cover"><img src="https://cdn-images.dzcdn.net/images/cover/43deab46540200d29ed6ba2d1a132afc/1000x1000-000000-80-0-0.jpg" alt="creaturethief — CT-24" decoding="async" width="600" height="600" draggable="false"></span><span class="g-title">CT-24</span><span class="g-artist">creaturethief</span></a></li>
+    <li data-i="9" data-artist="April Fridae"><a href="https://music.apple.com/us/album/getting-by-single/6807607794" target="_blank" rel="noopener"><span class="g-cover"><img src="https://cdn-images.dzcdn.net/images/cover/b58eafca684e411f80f45325cf7fc126/1000x1000-000000-80-0-0.jpg" alt="April Fridae — getting by" decoding="async" width="600" height="600" draggable="false"></span><span class="g-title">getting by</span><span class="g-artist">April Fridae</span></a></li>
+    <li data-i="10" data-artist="zayok"><a href="https://music.apple.com/us/album/then-you-lay-waste-to-the-world/6807608409" target="_blank" rel="noopener"><span class="g-cover"><img src="https://cdn-images.dzcdn.net/images/cover/ef34840cc746c6858993e52072794453/1000x1000-000000-80-0-0.jpg" alt="zayok — ....Then you lay waste to the world" decoding="async" width="600" height="600" draggable="false"></span><span class="g-title">....Then you lay waste to the world</span><span class="g-artist">zayok</span></a></li>
+    <li data-i="11" data-artist="April Fridae"><a href="https://music.apple.com/us/album/hatchback-single/6807608048" target="_blank" rel="noopener"><span class="g-cover"><img src="https://cdn-images.dzcdn.net/images/cover/b58eafca684e411f80f45325cf7fc126/1000x1000-000000-80-0-0.jpg" alt="April Fridae — hatchback" decoding="async" width="600" height="600" draggable="false"></span><span class="g-title">hatchback</span><span class="g-artist">April Fridae</span></a></li>
+    <li data-i="12" data-artist="zayok"><a href="https://music.apple.com/us/album/all-eyes-on-me-ep-ep/6807608145" target="_blank" rel="noopener"><span class="g-cover"><img src="https://cdn-images.dzcdn.net/images/cover/bea7dce910116a2d576a11e2de71a0c9/1000x1000-000000-80-0-0.jpg" alt="zayok — All eyes on me EP" decoding="async" width="600" height="600" draggable="false"></span><span class="g-title">All eyes on me EP</span><span class="g-artist">zayok</span></a></li>
+    <li data-i="13" data-artist="Stargirl Mare"><a href="https://music.apple.com/us/album/do-you-miss-me-when-you-think-of-san-francisco-single/1769699105" target="_blank" rel="noopener"><span class="g-cover"><img src="https://cdn-images.dzcdn.net/images/cover/0b9bacbe947a893194dcf9f693e18dcc/1000x1000-000000-80-0-0.jpg" alt="Stargirl Mare — Do You Miss Me When You Think of San Francisco" decoding="async" width="600" height="600" draggable="false"></span><span class="g-title">Do You Miss Me When You Think of San Francisco</span><span class="g-artist">Stargirl Mare</span></a></li>
+    <li data-i="14" data-artist="Stargirl Mare"><a href="https://music.apple.com/us/album/they-know-you-single/1769586721" target="_blank" rel="noopener"><span class="g-cover"><img src="https://cdn-images.dzcdn.net/images/cover/62d4990a85e49190899d5a68c0e48f8d/1000x1000-000000-80-0-0.jpg" alt="Stargirl Mare — They Know You" decoding="async" width="600" height="600" draggable="false"></span><span class="g-title">They Know You</span><span class="g-artist">Stargirl Mare</span></a></li>
+    <li data-i="15" data-artist="Stargirl Mare"><a href="https://music.apple.com/us/album/youd-rather-die-single/1756886511" target="_blank" rel="noopener"><span class="g-cover"><img src="https://cdn-images.dzcdn.net/images/cover/31ff96a0094b8a6a1d8f72c926a340f5/1000x1000-000000-80-0-0.jpg" alt="Stargirl Mare — you&#39;d rather die" decoding="async" width="600" height="600" draggable="false"></span><span class="g-title">you&#39;d rather die</span><span class="g-artist">Stargirl Mare</span></a></li>
+    <li data-i="16" data-artist="Stargirl Mare"><a href="https://music.apple.com/us/album/picking-up-the-pieces-single/1753196019" target="_blank" rel="noopener"><span class="g-cover"><img src="https://cdn-images.dzcdn.net/images/cover/f953eeae30658d8b9fc30f21e333c55d/1000x1000-000000-80-0-0.jpg" alt="Stargirl Mare — picking up the pieces" decoding="async" width="600" height="600" draggable="false"></span><span class="g-title">picking up the pieces</span><span class="g-artist">Stargirl Mare</span></a></li>
+    <li data-i="17" data-artist="Stargirl Mare"><a href="https://music.apple.com/us/album/dolly-dahlia-single/1751755076" target="_blank" rel="noopener"><span class="g-cover"><img src="https://cdn-images.dzcdn.net/images/cover/aca2201f3162d246924401087eb0da0f/1000x1000-000000-80-0-0.jpg" alt="Stargirl Mare — Dolly Dahlia" decoding="async" width="600" height="600" draggable="false"></span><span class="g-title">Dolly Dahlia</span><span class="g-artist">Stargirl Mare</span></a></li>
+    <li data-i="18" data-artist="Stargirl Mare"><a href="https://music.apple.com/us/album/cinderella-single/1748903095" target="_blank" rel="noopener"><span class="g-cover"><img src="https://cdn-images.dzcdn.net/images/cover/dc4396b64bc6df78bfa8c71f5422cbc3/1000x1000-000000-80-0-0.jpg" alt="Stargirl Mare — Cinderella" decoding="async" width="600" height="600" draggable="false"></span><span class="g-title">Cinderella</span><span class="g-artist">Stargirl Mare</span></a></li>
+    <li data-i="19" data-artist="Stargirl Mare"><a href="https://music.apple.com/us/album/i-dont-need-u-single/1743580024" target="_blank" rel="noopener"><span class="g-cover"><img src="https://cdn-images.dzcdn.net/images/cover/4888d0978e4469e6f6a3da67a558635e/1000x1000-000000-80-0-0.jpg" alt="Stargirl Mare — i don&#39;t need u" decoding="async" width="600" height="600" draggable="false"></span><span class="g-title">i don&#39;t need u</span><span class="g-artist">Stargirl Mare</span></a></li>
+    <li data-i="20" data-artist="Stargirl Mare"><a href="https://music.apple.com/us/album/i-dont-wanna-do-this-anymore-single/1743949926" target="_blank" rel="noopener"><span class="g-cover"><img src="https://cdn-images.dzcdn.net/images/cover/b8fb4ffb953d942616a01e2dc3ef25fb/1000x1000-000000-80-0-0.jpg" alt="Stargirl Mare — i don&#39;t wanna do this anymore" decoding="async" width="600" height="600" draggable="false"></span><span class="g-title">i don&#39;t wanna do this anymore</span><span class="g-artist">Stargirl Mare</span></a></li>
+    <li data-i="21" data-artist="Stargirl Mare"><a href="https://music.apple.com/us/album/wannabe-single/1743579408" target="_blank" rel="noopener"><span class="g-cover"><img src="https://cdn-images.dzcdn.net/images/cover/44fbc4c7af5e7c66a4090d6028e0c9ce/1000x1000-000000-80-0-0.jpg" alt="Stargirl Mare — wannabe" decoding="async" width="600" height="600" draggable="false"></span><span class="g-title">wannabe</span><span class="g-artist">Stargirl Mare</span></a></li>
+    <li data-i="22" data-artist="Stargirl Mare"><a href="https://music.apple.com/us/album/miss-what-youre-lacking-single/1743580165" target="_blank" rel="noopener"><span class="g-cover"><img src="https://cdn-images.dzcdn.net/images/cover/df3eb59065f3259528243f493cbaa71a/1000x1000-000000-80-0-0.jpg" alt="Stargirl Mare — miss what you&#39;re lacking" decoding="async" width="600" height="600" draggable="false"></span><span class="g-title">miss what you&#39;re lacking</span><span class="g-artist">Stargirl Mare</span></a></li>
+    <li data-i="23" data-artist="zayok"><a href="https://music.apple.com/us/album/fzwl-moreheart-ep/6807607943" target="_blank" rel="noopener"><span class="g-cover"><img src="https://cdn-images.dzcdn.net/images/cover/df0d6745f62eff81a1b1143d10262ebd/1000x1000-000000-80-0-0.jpg" alt="zayok — fzwl/moreheart*" decoding="async" width="600" height="600" draggable="false"></span><span class="g-title">fzwl/moreheart*</span><span class="g-artist">zayok</span></a></li>
+    <li data-i="24" data-artist="Stargirl Mare"><a href="https://music.apple.com/us/album/valentine-single/1731253926" target="_blank" rel="noopener"><span class="g-cover"><img src="https://cdn-images.dzcdn.net/images/cover/3b358fbdb31e740aa71a1cdc13149cbb/1000x1000-000000-80-0-0.jpg" alt="Stargirl Mare — Valentine" decoding="async" width="600" height="600" draggable="false"></span><span class="g-title">Valentine</span><span class="g-artist">Stargirl Mare</span></a></li>
+    <li data-i="25" data-artist="Stargirl Mare"><a href="https://music.apple.com/us/album/inside-voice-ep/1727510463" target="_blank" rel="noopener"><span class="g-cover"><img src="https://cdn-images.dzcdn.net/images/cover/3254f74e5350d0a2ce5fb0c5170ec07d/1000x1000-000000-80-0-0.jpg" alt="Stargirl Mare — Inside Voice" decoding="async" width="600" height="600" draggable="false"></span><span class="g-title">Inside Voice</span><span class="g-artist">Stargirl Mare</span></a></li>
+    <li data-i="26" data-artist="Stargirl Mare"><a href="https://music.apple.com/us/album/garden-tapes-ep/1707433281" target="_blank" rel="noopener"><span class="g-cover"><img src="https://cdn-images.dzcdn.net/images/cover/8ea9b54f073359de3797d5b408369858/1000x1000-000000-80-0-0.jpg" alt="Stargirl Mare — Garden Tapes" decoding="async" width="600" height="600" draggable="false"></span><span class="g-title">Garden Tapes</span><span class="g-artist">Stargirl Mare</span></a></li>
+    <li data-i="27" data-artist="Stargirl Mare"><a href="https://music.apple.com/us/album/the-sun-will-come-up-again-single/1703237106" target="_blank" rel="noopener"><span class="g-cover"><img src="https://cdn-images.dzcdn.net/images/cover/5d5b24ab7cdf581adfcb748f66fb21ad/1000x1000-000000-80-0-0.jpg" alt="Stargirl Mare — The Sun Will Come Up Again" decoding="async" width="600" height="600" draggable="false"></span><span class="g-title">The Sun Will Come Up Again</span><span class="g-artist">Stargirl Mare</span></a></li>
+    <li data-i="28" data-artist="plugp"><a href="https://music.apple.com/us/album/down-or-not-single/1687574916" target="_blank" rel="noopener"><span class="g-cover"><img src="https://cdn-images.dzcdn.net/images/cover/b0a866d61d4dcb5830d3b41fe09bf09c/1000x1000-000000-80-0-0.jpg" alt="plugp — down or not" decoding="async" width="600" height="600" draggable="false"></span><span class="g-title">down or not</span><span class="g-artist">plugp</span></a></li>
+    <li data-i="29" data-artist="Stargirl Mare"><a href="https://music.apple.com/us/album/is-it-already-over-ep/1689310566" target="_blank" rel="noopener"><span class="g-cover"><img src="https://cdn-images.dzcdn.net/images/cover/8717504f7d41e627b4c1654471440fd5/1000x1000-000000-80-0-0.jpg" alt="Stargirl Mare — Is It Already Over?" decoding="async" width="600" height="600" draggable="false"></span><span class="g-title">Is It Already Over?</span><span class="g-artist">Stargirl Mare</span></a></li>
+    <li data-i="30" data-artist="Stargirl Mare"><a href="https://music.apple.com/us/album/sharpshooter-35-mm-single/1689199664" target="_blank" rel="noopener"><span class="g-cover"><img src="https://cdn-images.dzcdn.net/images/cover/dafaa590e9385ed625343ef3b04c1fe8/1000x1000-000000-80-0-0.jpg" alt="Stargirl Mare — Sharpshooter 35 mm" decoding="async" width="600" height="600" draggable="false"></span><span class="g-title">Sharpshooter 35 mm</span><span class="g-artist">Stargirl Mare</span></a></li>
+    <li data-i="31" data-artist="plugp"><a href="https://music.apple.com/us/album/just-in-case-single/1680296077" target="_blank" rel="noopener"><span class="g-cover"><img src="https://cdn-images.dzcdn.net/images/cover/6121b07f27b9abd97981f2b593a2ef7c/1000x1000-000000-80-0-0.jpg" alt="plugp — just in case" decoding="async" width="600" height="600" draggable="false"></span><span class="g-title">just in case</span><span class="g-artist">plugp</span></a></li>
+  </ul>
+  <footer class="grid-footer"><a href="https://www.instagram.com/friendswbears/" target="_blank" rel="noopener noreferrer">©<span class="grid-year">2026</span> Friends With Bears Records</a> <span aria-hidden="true">·</span> <a href="mailto:hi@friendswithbears.com">Contact</a></footer>
+</section>
+</main>
+<div id="hl" class="hl" role="dialog" aria-modal="true" aria-label="Release">
+  <div class="hl-glow" aria-hidden="true"></div>
+  <div class="hl-sheet" tabindex="-1">
+    <button class="hl-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
+    <div class="hl-body">
+      <div class="hl-side">
+        <div class="hl-cover-frame"><img class="hl-cover" alt="" draggable="false"></div>
+      </div>
+      <div class="hl-main">
+        <div class="hl-head">
+          <h2 class="hl-title"></h2>
+          <p class="hl-artist"></p>
+          <p class="hl-meta hl-meta-desktop"></p>
         </div>
-
-        <!-- FULL-SCREEN RADIO OVERLAY -->
-        <div class="radio-overlay" id="radioOverlay">
-            <div class="radio-overlay-content" id="overlayContent">
-                <div class="player-header" id="overlayPlayerHeader">
-                    <div class="radio-group">
-                        <span class="radio-label">
-                            <span class="dot"></span>
-                            RADIO
-                        </span>
-                        <button class="play-btn" id="overlayPlayBtn" aria-label="Play / Pause">
-                            <span class="icon" id="overlayPlayIcon">▶</span>
-                        </button>
-                    </div>
-                    <div class="line"></div>
-                    <span class="now-playing" id="overlayNowPlaying">
-                        <span class="status-msg">Loading radio...</span>
-                    </span>
-                </div>
-                <button class="fold-btn" id="foldUpBtn" aria-label="Collapse radio">
-                    <span class="fold-icon">&gt;</span>
-                </button>
-            </div>
-            <div class="overlay-footer">©2026 <a href="/">Friends With Bears Records</a></div>
-        </div>
-
-        <!-- ACCORDION -->
-        <div class="accordion-wrapper">
-            <div class="accordion-group">
-                <div class="header-item" id="releasesHeader">
-                    <span class="header-text" id="releasesTitle">releases</span>
-                    <span class="arrow-image" id="releasesArrow">&gt;</span>
-                </div>
-                <div class="wheel-wrapper" id="wheelWrapper">
-                    <div class="releases-content">
-                        <p>zaiyo's "say goodbye (something like that)," 10/16. <a href="zaiyo/say-goodbye/">Pre-save here.</a></p>
-                    </div>
-                    <div class="scroll-wrapper" id="scrollWheel">
-                        <div class="wheel-track" id="wheelTrack"></div>
-                    </div>
-                </div>
-
-                <div class="header-item" id="mailingHeader">
-                    <span class="header-text" id="mailingTitle">mailing list</span>
-                    <span class="arrow-image" id="mailingArrow">&gt;</span>
-                </div>
-                <div class="mailing-wrapper" id="mailingWrapper">
-                    <div class="mailing-content">
-                        <p>Join our mailing list for new updates, free zines, postcards, stickers, and more. <a href="mailing-list/">Click here to sign up.</a></p>
-                    </div>
-                    <div class="mailing-image-container" id="mailingImageContainer"></div>
-                </div>
-
-                <div class="header-item" id="contactHeader">
-                    <span class="header-text" id="contactTitle">contact</span>
-                    <span class="arrow-image" id="contactArrow">&gt;</span>
-                </div>
-                <div class="contact-wrapper" id="contactWrapper">
-                    <div class="contact-text">
-                        For press, marketing, creative, or general inquiries, reach us at <a href="mailto:hi@friendswithbears.com">hi@friendswithbears.com</a>.<br><br>Interested in working with us? <a href="https://forms.gle/y2yPsPzmVBv1Kojx8" target="_blank">Submit your music here</a> for consideration.
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- FOOTER (hidden on mobile) -->
-        <div class="footer">©2026 Friends With Bears Records</div>
+        <ol class="hl-tracks"></ol>
+        <p class="hl-meta hl-meta-mobile"></p>
+        <ul class="hl-links"></ul>
+      </div>
     </div>
-
-    <script type="module">
-        import { initRadio } from '/assets/js/radio.js';
-        import { initAccordion } from '/assets/js/accordion.js';
-
-        initRadio();
-        initAccordion();
-
-        // ===== FULL-SCREEN RADIO TOGGLE =====
-        const overlay = document.getElementById('radioOverlay');
-        const mainHeaderWrapper = document.getElementById('mainHeaderWrapper');
-        const foldDownBtn = document.getElementById('foldDownBtn');
-        const foldUpBtn = document.getElementById('foldUpBtn');
-        const foldIcon = document.getElementById('foldIcon');
-
-        function syncOverlayPlayer() {
-            const mainPlayIcon = document.getElementById('playIcon');
-            const mainNowPlaying = document.getElementById('nowPlaying');
-            const mainPlayerHeader = document.getElementById('playerHeader');
-            const overlayPlayIcon = document.getElementById('overlayPlayIcon');
-            const overlayNowPlaying = document.getElementById('overlayNowPlaying');
-            const overlayPlayerHeader = document.getElementById('overlayPlayerHeader');
-
-            if (mainPlayIcon && overlayPlayIcon) {
-                overlayPlayIcon.textContent = mainPlayIcon.textContent;
-            }
-            if (mainNowPlaying && overlayNowPlaying) {
-                overlayNowPlaying.innerHTML = mainNowPlaying.innerHTML;
-            }
-            if (mainPlayerHeader && overlayPlayerHeader) {
-                if (mainPlayerHeader.classList.contains('playing')) {
-                    overlayPlayerHeader.classList.add('playing');
-                } else {
-                    overlayPlayerHeader.classList.remove('playing');
-                }
-            }
-        }
-
-        function openOverlay() {
-            overlay.classList.add('active');
-            mainHeaderWrapper.classList.add('hidden');
-            foldIcon.classList.add('rotated');
-            document.body.style.overflow = 'hidden';
-            setTimeout(syncOverlayPlayer, 100);
-        }
-
-        function closeOverlay() {
-            overlay.classList.remove('active');
-            mainHeaderWrapper.classList.remove('hidden');
-            foldIcon.classList.remove('rotated');
-            document.body.style.overflow = '';
-        }
-
-        foldDownBtn.addEventListener('click', openOverlay);
-        foldUpBtn.addEventListener('click', closeOverlay);
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && overlay.classList.contains('active')) closeOverlay();
-        });
-
-        overlay.addEventListener('click', (e) => {
-            if (e.target === overlay) closeOverlay();
-        });
-
-        document.getElementById('overlayPlayBtn').addEventListener('click', (e) => {
-            e.stopPropagation();
-            document.getElementById('playBtn').click();
-        });
-
-        document.getElementById('playBtn').addEventListener('click', () => {
-            if (overlay.classList.contains('active')) setTimeout(syncOverlayPlayer, 50);
-        });
-
-        const nowPlayingEl = document.getElementById('nowPlaying');
-        const observer = new MutationObserver(() => {
-            if (overlay.classList.contains('active')) syncOverlayPlayer();
-        });
-        observer.observe(nowPlayingEl, { childList: true, subtree: true, characterData: true });
-
-        const mainHeader = document.getElementById('playerHeader');
-        const classObserver = new MutationObserver(() => {
-            if (overlay.classList.contains('active')) syncOverlayPlayer();
-        });
-        classObserver.observe(mainHeader, { attributes: true, attributeFilter: ['class'] });
-
-        // Releases wheel
-        const RELEASES_DATA = [
-            { src: 'assets/covers/say-goodbye-cover.png', artist: 'zaiyo', title: 'say goodbye (something like that)', url: '/zaiyo/say-goodbye', spin: false },
-            { src: 'assets/covers/fridae-cover.jpg', artist: 'April Fridae', title: 'wassup', url: '/fridae/wassup', spin: true },
-            { src: 'assets/covers/fridae-cover.jpg', artist: 'April Fridae', title: 'right now', url: '/fridae/right-now', spin: true },
-            { src: 'assets/covers/eliesriot_dying_to_live.jpg', artist: 'eliesriot', title: 'DYING TO LIVE', url: '/eliesriot/DTL', spin: false },
-            { src: 'assets/covers/creaturethief_ct-24.jpg', artist: 'creaturethief', title: 'CT-24', url: '/creaturethief/CT-24', spin: false },
-            { src: 'assets/covers/zayok_in_elsewhere.jpg', artist: 'zayok', title: 'In, elsewhere', url: '/zayok/in-elsewhere', spin: false },
-            { src: 'assets/covers/fridae-cover.jpg', artist: 'April Fridae', title: 'getting by', url: '/fridae/getting-by', spin: true },
-            { src: 'assets/covers/Then_you_lay_waste_to_the_world.jpg', artist: 'zayok', title: '....Then you lay waste to the world', url: '/zayok/then-you-lay-waste-to-the-world', spin: false },
-            { src: 'assets/covers/fridae-cover.jpg', artist: 'April Fridae', title: 'hatchback', url: '/fridae/hatchback', spin: true },
-            { src: 'assets/covers/All_eyes_on_me_EP.jpg', artist: 'zayok', title: 'All eyes on me EP', url: '/zayok/all-eyes-on-me', spin: false },
-            { src: 'assets/covers/fzwl_moreheart_.jpg', artist: 'zayok', title: 'fzwl moreheart*', url: '/zayok/fzwl-moreheart', spin: false }
-        ];
-
-        const FALLBACKS = ['#b5838d', '#6d597a', '#2a9d8f', '#e76f51', '#264653', '#8a5a44', '#5e548e', '#9a8c98', '#c9ada7', '#b5838d'];
-        const COPIES = 5;
-        const wrapper = document.getElementById('scrollWheel');
-        const track = document.getElementById('wheelTrack');
-        const mailingImageContainer = document.getElementById('mailingImageContainer');
-
-        if (wrapper && track) {
-            function getSize() {
-                const vw = window.innerWidth;
-                const vh = window.innerHeight;
-                let s;
-                if (vw < 640) {
-                    s = Math.min(vh * 0.28, 220);
-                } else {
-                    s = Math.min(vh * 0.40, 450);
-                }
-                s = Math.max(s, 80);
-                return s;
-            }
-
-            function getSpacing() {
-                const w = window.innerWidth;
-                if (w < 480) return 12;
-                if (w < 700) return 18;
-                if (w < 900) return 24;
-                return 32;
-            }
-
-            function updateTitleSize(currentSize) {
-                const titleHeight = Math.min(currentSize * 0.14, 56);
-                const releasesTitle = document.getElementById('releasesTitle');
-                const contactTitle = document.getElementById('contactTitle');
-                const mailingTitle = document.getElementById('mailingTitle');
-                if (releasesTitle) releasesTitle.style.fontSize = titleHeight + 'px';
-                if (contactTitle) contactTitle.style.fontSize = titleHeight + 'px';
-                if (mailingTitle) mailingTitle.style.fontSize = titleHeight + 'px';
-
-                const rA = document.getElementById('releasesArrow');
-                const cA = document.getElementById('contactArrow');
-                const mA = document.getElementById('mailingArrow');
-                if (rA) rA.style.fontSize = titleHeight + 'px';
-                if (cA) cA.style.fontSize = titleHeight + 'px';
-                if (mA) mA.style.fontSize = titleHeight + 'px';
-            }
-
-            let currentSize = getSize();
-            let itemWidth = 0;
-            let oneSetWidth = 0;
-            let loopScheduled = false;
-
-            function buildTrack() {
-                const size = getSize();
-                const gap = getSpacing();
-                track.innerHTML = '';
-                const total = RELEASES_DATA.length * COPIES;
-                for (let i = 0; i < total; i++) {
-                    const idx = i % RELEASES_DATA.length;
-                    const release = RELEASES_DATA[idx];
-                    const container = document.createElement('div');
-                    container.className = 'album-square';
-                    if (release.spin) {
-                        container.classList.add('spin-on-hover');
-                    }
-                    container.style.width = size + 'px';
-                    container.style.height = size + 'px';
-                    container.dataset.src = release.src;
-                    container.dataset.artist = release.artist;
-                    container.dataset.title = release.title;
-                    container.dataset.url = release.url;
-                    const cover = document.createElement('div');
-                    cover.className = 'cover-layer';
-                    cover.style.backgroundImage = `url('${release.src}')`;
-                    cover.style.backgroundColor = FALLBACKS[idx];
-                    container.appendChild(cover);
-                    container.addEventListener('click', function() {
-                        if (this.dataset.url && this.dataset.url !== '#') {
-                            window.location.href = this.dataset.url;
-                        }
-                    });
-                    track.appendChild(container);
-                }
-                const squares = track.querySelectorAll('.album-square');
-                squares.forEach((el, i) => {
-                    if (i < squares.length - 1) el.style.marginRight = gap + 'px';
-                });
-                updateTitleSize(size);
-                currentSize = size;
-                const itemWidthVal = size + gap;
-                const midCopy = Math.floor(COPIES / 2);
-                wrapper.scrollLeft = midCopy * RELEASES_DATA.length * itemWidthVal;
-                return { size, gap, itemWidth: itemWidthVal };
-            }
-
-            function buildMailingGrid() {
-                const size = getSize();
-                if (mailingImageContainer) {
-                    mailingImageContainer.innerHTML = '';
-                    const images = ['assets/img/april-fridae_right-now_zine.jpg', 'assets/img/ct-zine.jpg', 'assets/img/stickers.jpeg'];
-                    images.forEach(src => {
-                        const cover = document.createElement('div');
-                        cover.className = 'mailing-cover';
-                        const w = size;
-                        const h = size * 0.9;
-                        cover.style.width = w + 'px';
-                        cover.style.height = h + 'px';
-                        cover.style.backgroundImage = `url('${src}')`;
-                        cover.style.backgroundColor = '#fff';
-                        mailingImageContainer.appendChild(cover);
-                    });
-                }
-            }
-
-            const performLoopJump = function() {
-                if (loopScheduled) return;
-                loopScheduled = true;
-                requestAnimationFrame(() => {
-                    loopScheduled = false;
-                    const maxScroll = wrapper.scrollWidth - wrapper.clientWidth;
-                    const current = wrapper.scrollLeft;
-                    const threshold = itemWidth * 0.3;
-                    if (current > maxScroll - threshold) {
-                        wrapper.scrollLeft = current - oneSetWidth;
-                        return;
-                    }
-                    if (current < threshold) {
-                        wrapper.scrollLeft = current + oneSetWidth;
-                        return;
-                    }
-                });
-            };
-
-            function setupWheelScrolling(wheelElement, loopCallback) {
-                if (!wheelElement) return;
-                let wheelTimeout = null;
-                wheelElement.addEventListener('wheel', function(e) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    const dx = e.deltaX || 0;
-                    const dy = e.deltaY || 0;
-                    let delta = dx;
-                    if (Math.abs(dy) > Math.abs(dx)) {
-                        delta = dy;
-                    } else if (Math.abs(dx) > 0) {
-                        delta = dx;
-                    }
-                    wheelElement.scrollLeft += delta;
-                    if (loopCallback) {
-                        clearTimeout(wheelTimeout);
-                        wheelTimeout = setTimeout(loopCallback, 100);
-                    }
-                }, { passive: false });
-                if (loopCallback) {
-                    let scrollStopTimer = null;
-                    wheelElement.addEventListener('scroll', function() {
-                        clearTimeout(scrollStopTimer);
-                        scrollStopTimer = setTimeout(loopCallback, 150);
-                    });
-                }
-            }
-
-            function initWheel() {
-                const result = buildTrack();
-                itemWidth = result.itemWidth;
-                const size = result.size;
-                const gap = result.gap;
-                oneSetWidth = RELEASES_DATA.length * itemWidth;
-                buildMailingGrid();
-
-                setupWheelScrolling(wrapper, performLoopJump);
-                if (mailingImageContainer) {
-                    setupWheelScrolling(mailingImageContainer, null);
-                }
-
-                document.addEventListener('keydown', function(e) {
-                    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-                        if (wheelWrapper && wheelWrapper.classList.contains('expanded')) {
-                            e.preventDefault();
-                            const step = size * 0.6;
-                            wrapper.scrollLeft += e.key === 'ArrowLeft' ? -step : step;
-                            setTimeout(performLoopJump, 50);
-                        }
-                    }
-                });
-
-                let resizeTimer = null;
-                window.addEventListener('resize', function() {
-                    if (resizeTimer) cancelAnimationFrame(resizeTimer);
-                    resizeTimer = requestAnimationFrame(() => {
-                        resizeTimer = null;
-                        const newSize = getSize();
-                        const newGap = getSpacing();
-                        if (Math.abs(newSize - currentSize) < 3 && newGap === gap) return;
-                        const result = buildTrack();
-                        itemWidth = result.itemWidth;
-                        oneSetWidth = RELEASES_DATA.length * itemWidth;
-                        const ratio = wrapper.scrollLeft / (itemWidth || 1);
-                        wrapper.scrollLeft = ratio * itemWidth;
-                        buildMailingGrid();
-                        setTimeout(performLoopJump, 100);
-                    });
-                });
-
-                setTimeout(performLoopJump, 200);
-            }
-
-            initWheel();
-        }
-    </script>
+  </div>
+</div>
+<script type="application/json" id="releases-data">[{"title":"pickup","artist":"creaturethief","type":"single","date":"2026-12-11","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/93/f6/c0/93f6c044-24d7-aa5f-3f74-21c8efac281b/1797363.jpg/1000x1000bb.jpg","tracks":[{"title":"pickup","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ba/44/a4/ba44a488-e063-d8f4-c39b-1780a66dba20/mzaf_9407436647870194867.plus.aac.p.m4a","ms":130909}],"links":[{"name":"Spotify","url":"https://open.spotify.com/search/creaturethief%20pickup"},{"name":"Apple Music","url":"https://music.apple.com/us/album/pickup-single/6845347979"},{"name":"All platforms","url":"https://too.fm/pickup"}]},{"title":"Three leaf clover","artist":"pestworldwide","type":"album","date":"2026-11-16","cover":"https://cdn-images.dzcdn.net/images/cover/28d92ee518325805af1b57ae36ca9274/1000x1000-000000-80-0-0.jpg","tracks":[{"title":"Hate this ://","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/eb/a8/41/eba84172-824c-e2a2-d253-fe7445ffca59/mzaf_6292381153105934179.plus.aac.p.m4a","ms":78806},{"title":"Meet god like that","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/28/24/ae/2824ae38-8958-61ed-10c5-31fb9d42108f/mzaf_15431134584634026322.plus.aac.p.m4a","ms":61719},{"title":"Goldd","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d9/24/3e/d9243ee5-3387-461f-b93b-aeca13d49444/mzaf_10197052170697132376.plus.aac.p.m4a","ms":111549},{"title":"Kumiyai prod edyn","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/91/e8/d2/91e8d2cd-30a1-f28a-f5ea-5e6ace545a54/mzaf_3013717844603196806.plus.aac.p.m4a","ms":102857},{"title":"I cant be the one for uu","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/0f/4f/fb/0f4ffb2d-d9b7-6179-1fd4-841556b90c6d/mzaf_10704441199300295244.plus.aac.p.m4a","ms":78823},{"title":"Rump rump","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d3/06/f6/d306f6d4-3df2-dd6d-5c0c-6637654af7ba/mzaf_1056984826407067885.plus.aac.p.m4a","ms":102541},{"title":"Everybody wants to fuck uu","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/48/37/e0/4837e01f-ae20-97bd-ba1a-e98bf1f7e6fa/mzaf_9580223415889052687.plus.aac.p.m4a","ms":93699},{"title":"Pon de replay","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f6/fa/02/f6fa02f9-51e5-b462-3a67-69bb2ca5ef9d/mzaf_6407107963145483781.plus.aac.p.m4a","ms":94389}],"links":[{"name":"Spotify","url":"https://open.spotify.com/search/pestworldwide%20Three%20leaf%20clover"},{"name":"Apple Music","url":"https://music.apple.com/us/album/three-leaf-clover/6829082651"},{"name":"Deezer","url":"https://www.deezer.com/album/1148046711"}]},{"title":"Meet god like that","artist":"pestworldwide","type":"single","date":"2026-11-09","cover":"https://cdn-images.dzcdn.net/images/cover/28d92ee518325805af1b57ae36ca9274/1000x1000-000000-80-0-0.jpg","tracks":[{"title":"Meet god like that","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d4/d7/4c/d4d74c55-4b59-8b97-b7d2-775876a24eaa/mzaf_5736903236181043729.plus.aac.p.m4a","ms":61719}],"links":[{"name":"Spotify","url":"https://open.spotify.com/search/pestworldwide%20Meet%20god%20like%20that"},{"name":"Apple Music","url":"https://music.apple.com/us/album/meet-god-like-that-single/6829108114"},{"name":"Deezer","url":"https://www.deezer.com/album/1148149061"}]},{"title":"soundwav","artist":"zaiyo","type":"ep","date":"2026-10-30","cover":"https://cdn-images.dzcdn.net/images/cover/4ed2759c9c2707f7aa6f900ac0c698e5/1000x1000-000000-80-0-0.jpg","tracks":[{"title":"united in silence","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a2/98/97/a2989718-7b74-5f9b-9b5c-bfccb1d0231b/mzaf_13996844243687628570.plus.aac.p.m4a","ms":194219},{"title":"frequencies","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/77/66/9e/77669e33-1cad-8d75-3ecc-b98c1d0e8ce1/mzaf_3284685517366245823.plus.aac.p.m4a","ms":178286},{"title":"take my hand","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/8a/55/a3/8a55a3f3-a3d4-bf6d-c8ce-76a51a2e9a02/mzaf_1991786908048256771.plus.aac.p.m4a","ms":141015},{"title":"we might have to make a statement","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/1e/c0/9a/1ec09afe-3c5e-bd56-ee1f-9647946c505e/mzaf_16788871527550543490.plus.aac.p.m4a","ms":97021},{"title":"say goodbye (something like that)","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/35/98/de/3598ded9-062b-bf7e-7780-b293480a79b5/mzaf_8901116561403120022.plus.aac.p.m4a","ms":159851}],"links":[{"name":"Spotify","url":"https://open.spotify.com/search/zaiyo%20soundwav"},{"name":"Apple Music","url":"https://music.apple.com/us/album/soundwav-ep/6827990844"},{"name":"Deezer","url":"https://www.deezer.com/album/1144281711"}]},{"title":"say goodbye (something like that)","artist":"zaiyo","type":"single","date":"2026-10-16","cover":"https://cdn-images.dzcdn.net/images/cover/fc4c56884771250c09594978e4be2a55/1000x1000-000000-80-0-0.jpg","tracks":[{"title":"say goodbye (something like that)","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/6d/9a/c0/6d9ac078-7389-e577-f4df-bc55a12ee8f1/mzaf_14073761053113613106.plus.aac.p.m4a","ms":159851}],"links":[{"name":"Spotify","url":"https://open.spotify.com/search/zaiyo%20say%20goodbye%20(something%20like%20that)"},{"name":"Apple Music","url":"https://music.apple.com/us/album/say-goodbye-something-like-that-single/6821406161"},{"name":"Deezer","url":"https://www.deezer.com/album/1123324172"}]},{"title":"wassup","artist":"April Fridae","type":"single","date":"2026-09-25","cover":"https://cdn-images.dzcdn.net/images/cover/d291b270a1d5f5d623cd5915d1c1d4e4/1000x1000-000000-80-0-0.jpg","tracks":[{"title":"wassup","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d1/f5/e4/d1f5e438-9094-9058-2c2e-3e9091e443c5/mzaf_14415453154018289220.plus.aac.p.m4a","ms":144277}],"links":[{"name":"Spotify","url":"https://open.spotify.com/search/April%20Fridae%20wassup"},{"name":"Apple Music","url":"https://music.apple.com/us/album/wassup-single/6812159054"},{"name":"Deezer","url":"https://www.deezer.com/album/1079776872"}]},{"title":"right now","artist":"April Fridae","type":"single","date":"2026-08-26","cover":"https://cdn-images.dzcdn.net/images/cover/d291b270a1d5f5d623cd5915d1c1d4e4/1000x1000-000000-80-0-0.jpg","tracks":[{"title":"right now","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/df/7b/5f/df7b5f91-5dca-aeac-8a57-0d45a1c205b9/mzaf_17680142464194316323.plus.aac.p.m4a","ms":144800}],"links":[{"name":"Spotify","url":"https://open.spotify.com/search/April%20Fridae%20right%20now"},{"name":"Apple Music","url":"https://music.apple.com/us/album/right-now-single/6801142455"},{"name":"Deezer","url":"https://www.deezer.com/album/1054908492"}]},{"title":"DYING TO LIVE","artist":"eliesriot","type":"album","date":"2026-02-06","cover":"https://cdn-images.dzcdn.net/images/cover/7e6631003ebd7de70207bfd6d245fe73/1000x1000-000000-80-0-0.jpg","tracks":[{"title":"DIVINE","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a9/b6/07/a9b60766-0fa1-db87-6416-5462dd66231f/mzaf_12887804426362714377.plus.aac.p.m4a","ms":98833},{"title":"RAY CHARLES","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/69/d4/8c/69d48c9b-b8fe-a0f2-cf20-8e1291c01cff/mzaf_1806153976709632920.plus.aac.p.m4a","ms":137143},{"title":"DYING TO LIVE","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/80/91/06/8091063a-782b-cb40-7a0c-e1e6816dba65/mzaf_4061500640424637898.plus.aac.p.m4a","ms":88421},{"title":"B URSELF","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f4/a6/a7/f4a6a7ef-eddf-894e-fbb2-2ff36ef3f0ed/mzaf_2548949239273427874.plus.aac.p.m4a","ms":96691},{"title":"DO OR DIE","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b6/40/13/b64013fc-3585-a159-a11e-aeedff877449/mzaf_4191608953107704397.plus.aac.p.m4a","ms":118373},{"title":"LATE TO THE PARTY","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/bc/63/6e/bc636e8c-c1cd-3c31-51a0-878158601a52/mzaf_11243478685193930060.plus.aac.p.m4a","ms":129738},{"title":"OUT MY WAY","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/56/c6/77/56c67758-02d5-07c7-e726-935a331dec98/mzaf_6731321637330545215.plus.aac.p.m4a","ms":115519}],"links":[{"name":"Spotify","url":"https://open.spotify.com/search/eliesriot%20DYING%20TO%20LIVE"},{"name":"Apple Music","url":"https://music.apple.com/us/album/dying-to-live/6807608276"},{"name":"Deezer","url":"https://www.deezer.com/album/1068697521"}]},{"title":"CT-24","artist":"creaturethief","type":"ep","date":"2025-12-26","cover":"https://cdn-images.dzcdn.net/images/cover/43deab46540200d29ed6ba2d1a132afc/1000x1000-000000-80-0-0.jpg","tracks":[{"title":"Watching you go","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f3/3f/6e/f33f6e84-e887-46f6-9983-9d59179aad87/mzaf_13583124178880572480.plus.aac.p.m4a","ms":89569},{"title":"my head's at the Jets","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b6/a7/7e/b6a77e90-a74c-aec0-a32f-4099506f7564/mzaf_3884484500346621522.plus.aac.p.m4a","ms":174491},{"title":"As You Fall","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2d/f2/66/2df2660c-f7ee-40b1-004e-769a661159a2/mzaf_3629846279200146559.plus.aac.p.m4a","ms":101263},{"title":"Ants who know","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/0a/b3/bc/0ab3bc5c-119c-6ea7-7a8d-0219c042f733/mzaf_12556446110949997396.plus.aac.p.m4a","ms":100547}],"links":[{"name":"Spotify","url":"https://open.spotify.com/search/creaturethief%20CT-24"},{"name":"Apple Music","url":"https://music.apple.com/us/album/ct-24-ep/6807608150"},{"name":"Deezer","url":"https://www.deezer.com/album/1068695201"}]},{"title":"getting by","artist":"April Fridae","type":"single","date":"2025-10-12","cover":"https://cdn-images.dzcdn.net/images/cover/b58eafca684e411f80f45325cf7fc126/1000x1000-000000-80-0-0.jpg","tracks":[{"title":"getting by","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/eb/bf/c2/ebbfc212-1ef8-0657-e028-02bca471974d/mzaf_4085031012292757178.plus.aac.p.m4a","ms":168000}],"links":[{"name":"Spotify","url":"https://open.spotify.com/search/April%20Fridae%20getting%20by"},{"name":"Apple Music","url":"https://music.apple.com/us/album/getting-by-single/6807607794"},{"name":"Deezer","url":"https://www.deezer.com/album/1068689251"}]},{"title":"....Then you lay waste to the world","artist":"zayok","type":"album","date":"2025-06-13","cover":"https://cdn-images.dzcdn.net/images/cover/ef34840cc746c6858993e52072794453/1000x1000-000000-80-0-0.jpg","tracks":[{"title":"First person credits sequence","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/70/7f/74/707f7416-10b1-ebff-b520-8f59be2018b4/mzaf_4683578657752275718.plus.aac.p.m4a","ms":188835},{"title":"Lights camera","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/4b/fa/f9/4bfaf9e1-13d9-218d-c30c-13f635f3f165/mzaf_10595556253626134620.plus.aac.p.m4a","ms":148558},{"title":"Placeholder freestyle","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/70/3a/b1/703ab163-aa29-af2e-1676-33ea7295f206/mzaf_2808077648830402257.plus.aac.p.m4a","ms":256272},{"title":"The fear of loving you / Tooth sinker","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a6/8e/c4/a68ec440-c836-f090-c64e-a740c7dc0872/mzaf_18372810895519780815.plus.aac.p.m4a","ms":201317},{"title":"Double feature","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a1/f8/ef/a1f8eff5-f758-2964-6e67-f68fa22a3647/mzaf_1748271694445623495.plus.aac.p.m4a","ms":299161},{"title":"Circa 2014 interlude","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/9c/62/be/9c62beb4-d73b-e354-1f10-9ba46ebbb0b7/mzaf_10012171193970860019.plus.aac.p.m4a","ms":102335},{"title":"Living, breathing, trying","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/79/94/e7/7994e725-6d5b-be31-3cd2-c667135f20d5/mzaf_8473501983622600744.plus.aac.p.m4a","ms":173402},{"title":"Hold hands, bow, curtains close, applause, fin","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/5a/50/c3/5a50c3f3-fed5-ce7d-8179-3a52271d7093/mzaf_5095130851320451329.plus.aac.p.m4a","ms":368482}],"links":[{"name":"Spotify","url":"https://open.spotify.com/search/zayok%20....Then%20you%20lay%20waste%20to%20the%20world"},{"name":"Apple Music","url":"https://music.apple.com/us/album/then-you-lay-waste-to-the-world/6807608409"},{"name":"Deezer","url":"https://www.deezer.com/album/1068691671"}]},{"title":"hatchback","artist":"April Fridae","type":"single","date":"2025-05-25","cover":"https://cdn-images.dzcdn.net/images/cover/b58eafca684e411f80f45325cf7fc126/1000x1000-000000-80-0-0.jpg","tracks":[{"title":"hatchback","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/82/29/74/82297461-c682-2d77-0ec9-02a1d5888dbf/mzaf_6258626754139841982.plus.aac.p.m4a","ms":140250}],"links":[{"name":"Spotify","url":"https://open.spotify.com/search/April%20Fridae%20hatchback"},{"name":"Apple Music","url":"https://music.apple.com/us/album/hatchback-single/6807608048"},{"name":"Deezer","url":"https://www.deezer.com/album/1068695091"}]},{"title":"All eyes on me EP","artist":"zayok","type":"ep","date":"2025-02-07","cover":"https://cdn-images.dzcdn.net/images/cover/bea7dce910116a2d576a11e2de71a0c9/1000x1000-000000-80-0-0.jpg","tracks":[{"title":"Watcher - All eyes on me","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/62/b4/55/62b455a0-bd97-eeb8-130b-c843c1543bde/mzaf_13136469035708532362.plus.aac.p.m4a","ms":71326},{"title":"Hands up, push down","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/6b/a7/be/6ba7be76-1357-4d13-92d7-62be845362e7/mzaf_16843607140568740563.plus.aac.p.m4a","ms":74853},{"title":"Moving backwards","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/06/64/c1/0664c15a-b4dd-d2c9-4bd8-41955e5faa9a/mzaf_5912177413634842192.plus.aac.p.m4a","ms":167513},{"title":"Beloved","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/38/e9/99/38e999fd-dd1a-78ab-14fe-6d32d98eb088/mzaf_1227182924774818908.plus.aac.p.m4a","ms":159594}],"links":[{"name":"Spotify","url":"https://open.spotify.com/search/zayok%20All%20eyes%20on%20me%20EP"},{"name":"Apple Music","url":"https://music.apple.com/us/album/all-eyes-on-me-ep-ep/6807608145"},{"name":"Deezer","url":"https://www.deezer.com/album/1068697611"}]},{"title":"Do You Miss Me When You Think of San Francisco","artist":"Stargirl Mare","type":"single","date":"2024-09-25","cover":"https://cdn-images.dzcdn.net/images/cover/0b9bacbe947a893194dcf9f693e18dcc/1000x1000-000000-80-0-0.jpg","tracks":[{"title":"Do You Miss Me When You Think of San Francisco","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/49/64/7d/49647d51-e7fe-9747-abed-705a8643fe91/mzaf_8901265061510223397.plus.aac.p.m4a","ms":168803}],"links":[{"name":"Spotify","url":"https://open.spotify.com/search/Stargirl%20Mare%20Do%20You%20Miss%20Me%20When%20You%20Think%20of%20San%20Francisco"},{"name":"Apple Music","url":"https://music.apple.com/us/album/do-you-miss-me-when-you-think-of-san-francisco-single/1769699105"},{"name":"Deezer","url":"https://www.deezer.com/album/645826661"}]},{"title":"They Know You","artist":"Stargirl Mare","type":"single","date":"2024-09-19","cover":"https://cdn-images.dzcdn.net/images/cover/62d4990a85e49190899d5a68c0e48f8d/1000x1000-000000-80-0-0.jpg","tracks":[{"title":"They Know You","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/7e/12/26/7e1226e1-606f-c815-4af4-9462694f78cc/mzaf_7513219697350449024.plus.aac.p.m4a","ms":126119}],"links":[{"name":"Spotify","url":"https://open.spotify.com/search/Stargirl%20Mare%20They%20Know%20You"},{"name":"Apple Music","url":"https://music.apple.com/us/album/they-know-you-single/1769586721"},{"name":"Deezer","url":"https://www.deezer.com/album/646300821"}]},{"title":"you'd rather die","artist":"Stargirl Mare","type":"single","date":"2024-07-11","cover":"https://cdn-images.dzcdn.net/images/cover/31ff96a0094b8a6a1d8f72c926a340f5/1000x1000-000000-80-0-0.jpg","tracks":[{"title":"you'd rather die","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/10/e9/b7/10e9b75b-ec55-fa14-353d-e9105ab65bb2/mzaf_5867081914227606849.plus.aac.p.m4a","ms":247636}],"links":[{"name":"Spotify","url":"https://open.spotify.com/search/Stargirl%20Mare%20you'd%20rather%20die"},{"name":"Apple Music","url":"https://music.apple.com/us/album/youd-rather-die-single/1756886511"},{"name":"Deezer","url":"https://www.deezer.com/album/614337872"}]},{"title":"picking up the pieces","artist":"Stargirl Mare","type":"single","date":"2024-06-20","cover":"https://cdn-images.dzcdn.net/images/cover/f953eeae30658d8b9fc30f21e333c55d/1000x1000-000000-80-0-0.jpg","tracks":[{"title":"picking up the pieces","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ad/a0/a7/ada0a739-f643-5d87-c097-39947f3a3e26/mzaf_10360806239552696169.plus.aac.p.m4a","ms":137517}],"links":[{"name":"Spotify","url":"https://open.spotify.com/search/Stargirl%20Mare%20picking%20up%20the%20pieces"},{"name":"Apple Music","url":"https://music.apple.com/us/album/picking-up-the-pieces-single/1753196019"},{"name":"Deezer","url":"https://www.deezer.com/album/605128652"}]},{"title":"Dolly Dahlia","artist":"Stargirl Mare","type":"single","date":"2024-06-13","cover":"https://cdn-images.dzcdn.net/images/cover/aca2201f3162d246924401087eb0da0f/1000x1000-000000-80-0-0.jpg","tracks":[{"title":"Dolly Dahlia","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e7/cb/fd/e7cbfd9b-8504-9fc7-236b-f931859b0adb/mzaf_13260058778275855756.plus.aac.p.m4a","ms":239872}],"links":[{"name":"Spotify","url":"https://open.spotify.com/search/Stargirl%20Mare%20Dolly%20Dahlia"},{"name":"Apple Music","url":"https://music.apple.com/us/album/dolly-dahlia-single/1751755076"},{"name":"Deezer","url":"https://www.deezer.com/album/601793972"}]},{"title":"Cinderella","artist":"Stargirl Mare","type":"single","date":"2024-06-06","cover":"https://cdn-images.dzcdn.net/images/cover/dc4396b64bc6df78bfa8c71f5422cbc3/1000x1000-000000-80-0-0.jpg","tracks":[{"title":"Cinderella","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/05/12/ba/0512ba32-f4f1-b32b-a6d5-594ca240cf54/mzaf_4268557821278958931.plus.aac.p.m4a","ms":131568}],"links":[{"name":"Spotify","url":"https://open.spotify.com/search/Stargirl%20Mare%20Cinderella"},{"name":"Apple Music","url":"https://music.apple.com/us/album/cinderella-single/1748903095"},{"name":"Deezer","url":"https://www.deezer.com/album/592921952"}]},{"title":"i don't need u","artist":"Stargirl Mare","type":"single","date":"2024-05-30","cover":"https://cdn-images.dzcdn.net/images/cover/4888d0978e4469e6f6a3da67a558635e/1000x1000-000000-80-0-0.jpg","tracks":[{"title":"i don't need u","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/31/fa/a2/31faa2a7-be38-13e3-6a48-ca120fa579f2/mzaf_8632911543163153499.plus.aac.p.m4a","ms":88364}],"links":[{"name":"Spotify","url":"https://open.spotify.com/search/Stargirl%20Mare%20i%20don't%20need%20u"},{"name":"Apple Music","url":"https://music.apple.com/us/album/i-dont-need-u-single/1743580024"},{"name":"Deezer","url":"https://www.deezer.com/album/579554461"}]},{"title":"i don't wanna do this anymore","artist":"Stargirl Mare","type":"single","date":"2024-05-16","cover":"https://cdn-images.dzcdn.net/images/cover/b8fb4ffb953d942616a01e2dc3ef25fb/1000x1000-000000-80-0-0.jpg","tracks":[{"title":"i don't wanna do this anymore","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/59/2a/16/592a1657-3de1-43ec-6a60-0b4f650d1e66/mzaf_1435246549990205845.plus.aac.p.m4a","ms":89060}],"links":[{"name":"Spotify","url":"https://open.spotify.com/search/Stargirl%20Mare%20i%20don't%20wanna%20do%20this%20anymore"},{"name":"Apple Music","url":"https://music.apple.com/us/album/i-dont-wanna-do-this-anymore-single/1743949926"},{"name":"Deezer","url":"https://www.deezer.com/album/580943101"}]},{"title":"wannabe","artist":"Stargirl Mare","type":"single","date":"2024-05-09","cover":"https://cdn-images.dzcdn.net/images/cover/44fbc4c7af5e7c66a4090d6028e0c9ce/1000x1000-000000-80-0-0.jpg","tracks":[{"title":"wannabe","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/be/46/fa/be46fa15-0acf-e300-d642-0dc3f69713b5/mzaf_11158422459938076788.plus.aac.p.m4a","ms":121866}],"links":[{"name":"Spotify","url":"https://open.spotify.com/search/Stargirl%20Mare%20wannabe"},{"name":"Apple Music","url":"https://music.apple.com/us/album/wannabe-single/1743579408"},{"name":"Deezer","url":"https://www.deezer.com/album/579505541"}]},{"title":"miss what you're lacking","artist":"Stargirl Mare","type":"single","date":"2024-05-02","cover":"https://cdn-images.dzcdn.net/images/cover/df3eb59065f3259528243f493cbaa71a/1000x1000-000000-80-0-0.jpg","tracks":[{"title":"miss what you're lacking","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/4f/64/e2/4f64e2c8-4bb7-bf0b-0831-b52d8ffbf126/mzaf_10779344629341791013.plus.aac.p.m4a","ms":85740}],"links":[{"name":"Spotify","url":"https://open.spotify.com/search/Stargirl%20Mare%20miss%20what%20you're%20lacking"},{"name":"Apple Music","url":"https://music.apple.com/us/album/miss-what-youre-lacking-single/1743580165"},{"name":"Deezer","url":"https://www.deezer.com/album/579551961"}]},{"title":"fzwl/moreheart*","artist":"zayok","type":"ep","date":"2024-04-19","cover":"https://cdn-images.dzcdn.net/images/cover/df0d6745f62eff81a1b1143d10262ebd/1000x1000-000000-80-0-0.jpg","tracks":[{"title":"everything after you*","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/9c/bb/24/9cbb24a5-26b0-4246-0141-a809a93b4282/mzaf_9241885422453453081.plus.aac.p.m4a","ms":157388},{"title":"my tribute to trying*","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d9/11/b9/d911b937-c608-b2d6-ba13-6beec1101c88/mzaf_11498859453032525966.plus.aac.p.m4a","ms":174165},{"title":"our last ballad*","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/4f/5f/11/4f5f1110-9772-a051-9432-5676af87bcab/mzaf_2975202481603978579.plus.aac.p.m4a","ms":111027},{"title":"Prequel forever","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5c/16/2e/5c162ef3-dc70-e997-8dba-4ed38597c2ac/mzaf_10209415210447874421.plus.aac.p.m4a","ms":217277}],"links":[{"name":"Spotify","url":"https://open.spotify.com/search/zayok%20fzwl%2Fmoreheart*"},{"name":"Apple Music","url":"https://music.apple.com/us/album/fzwl-moreheart-ep/6807607943"},{"name":"Deezer","url":"https://www.deezer.com/album/1068691661"}]},{"title":"Valentine","artist":"Stargirl Mare","type":"single","date":"2024-02-14","cover":"https://cdn-images.dzcdn.net/images/cover/3b358fbdb31e740aa71a1cdc13149cbb/1000x1000-000000-80-0-0.jpg","tracks":[{"title":"Valentine","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/12/67/dc/1267dc40-7ce7-5b2d-8419-bd2f9e5ace43/mzaf_16471325125381561760.plus.aac.p.m4a","ms":81698},{"title":"Valentine (Sped Up)","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e4/38/29/e4382996-632e-c608-9f41-ecb0dd46c171/mzaf_18430298406702049056.plus.aac.p.m4a","ms":53633}],"links":[{"name":"Spotify","url":"https://open.spotify.com/search/Stargirl%20Mare%20Valentine"},{"name":"Apple Music","url":"https://music.apple.com/us/album/valentine-single/1731253926"},{"name":"Deezer","url":"https://www.deezer.com/album/547098262"}]},{"title":"Inside Voice","artist":"Stargirl Mare","type":"ep","date":"2023-12-16","cover":"https://cdn-images.dzcdn.net/images/cover/3254f74e5350d0a2ce5fb0c5170ec07d/1000x1000-000000-80-0-0.jpg","tracks":[{"title":"Somebody Like You","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/98/44/0c/98440c17-a137-1ce8-5126-423937a49fb1/mzaf_1289565617777798526.plus.aac.p.m4a","ms":149000},{"title":"My Turn","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a0/da/c4/a0dac4c1-dfb2-a2bd-130d-dbb582e4bf2d/mzaf_2303626436786189037.plus.aac.p.m4a","ms":97125},{"title":"Mark David Chapman","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/7d/30/49/7d304945-71e3-53d2-03f9-2bb3e091a308/mzaf_2968356681023045862.plus.aac.p.m4a","ms":240375},{"title":"Take It In Stride","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/fc/b2/29/fcb22926-a32c-f5ae-6909-bd3e0bad4580/mzaf_12384257474416387794.plus.aac.p.m4a","ms":75250},{"title":"Don't Wanna Be Talking About Him","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/45/ae/6b/45ae6b88-8242-21b4-b3be-2b8b61a54e0a/mzaf_11326695497210063866.plus.aac.p.m4a","ms":99250},{"title":"Inside","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/82/dd/32/82dd326c-2eac-f1df-71fb-ed6721b30c81/mzaf_318744526054833075.plus.aac.p.m4a","ms":202000}],"links":[{"name":"Spotify","url":"https://open.spotify.com/search/Stargirl%20Mare%20Inside%20Voice"},{"name":"Apple Music","url":"https://music.apple.com/us/album/inside-voice-ep/1727510463"},{"name":"Deezer","url":"https://www.deezer.com/album/538119662"}]},{"title":"Garden Tapes","artist":"Stargirl Mare","type":"ep","date":"2023-09-15","cover":"https://cdn-images.dzcdn.net/images/cover/8ea9b54f073359de3797d5b408369858/1000x1000-000000-80-0-0.jpg","tracks":[{"title":"IknowUknowWeknow / My Garden","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/23/db/63/23db6367-7000-f52a-9373-3e45ae8524d7/mzaf_909030374148411821.plus.aac.p.m4a","ms":105573},{"title":"Whispering Willow","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/0f/d5/c5/0fd5c533-21c0-55e0-8149-d1de012ad615/mzaf_7956473175157500644.plus.aac.p.m4a","ms":32592},{"title":"Garden Dancer","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/08/a7/87/08a787ae-303b-b3f0-9ce0-d1b8a21d9559/mzaf_14512626099796275857.plus.aac.p.m4a","ms":92811},{"title":"Silent Princess Waltz","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/3a/5e/3d/3a5e3dcb-5e72-1c2c-bedc-c9d270beff40/mzaf_11227186518803365124.plus.aac.p.m4a","ms":51377}],"links":[{"name":"Spotify","url":"https://open.spotify.com/search/Stargirl%20Mare%20Garden%20Tapes"},{"name":"Apple Music","url":"https://music.apple.com/us/album/garden-tapes-ep/1707433281"},{"name":"Deezer","url":"https://www.deezer.com/album/487835195"}]},{"title":"The Sun Will Come Up Again","artist":"Stargirl Mare","type":"single","date":"2023-08-25","cover":"https://cdn-images.dzcdn.net/images/cover/5d5b24ab7cdf581adfcb748f66fb21ad/1000x1000-000000-80-0-0.jpg","tracks":[{"title":"The Sun Will Come Up Again","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/48/af/a3/48afa333-667e-5de0-7748-04edc3e73f44/mzaf_8014503362165475036.plus.aac.p.m4a","ms":132346}],"links":[{"name":"Spotify","url":"https://open.spotify.com/search/Stargirl%20Mare%20The%20Sun%20Will%20Come%20Up%20Again"},{"name":"Apple Music","url":"https://music.apple.com/us/album/the-sun-will-come-up-again-single/1703237106"},{"name":"Deezer","url":"https://www.deezer.com/album/477739845"}]},{"title":"down or not","artist":"plugp","type":"single","date":"2023-06-08","cover":"https://cdn-images.dzcdn.net/images/cover/b0a866d61d4dcb5830d3b41fe09bf09c/1000x1000-000000-80-0-0.jpg","tracks":[{"title":"down or not","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/22/7a/23/227a23d6-b9d8-95cd-481c-fb0ff4761cd1/mzaf_9263777243232979533.plus.aac.p.m4a","ms":134308}],"links":[{"name":"Spotify","url":"https://open.spotify.com/search/plugp%20down%20or%20not"},{"name":"Apple Music","url":"https://music.apple.com/us/album/down-or-not-single/1687574916"},{"name":"Deezer","url":"https://www.deezer.com/album/438550147"}]},{"title":"Is It Already Over?","artist":"Stargirl Mare","type":"ep","date":"2023-06-02","cover":"https://cdn-images.dzcdn.net/images/cover/8717504f7d41e627b4c1654471440fd5/1000x1000-000000-80-0-0.jpg","tracks":[{"title":"Has It Really Gotten That Bad (It Has)","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/52/0a/69/520a6948-776b-4d18-d575-682a67235840/mzaf_3557757431343096748.plus.aac.p.m4a","ms":198571},{"title":"Sharpshooter 35mm","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/8e/47/b0/8e47b029-e67b-ec13-c2df-174e83641a0f/mzaf_1690208755920886354.plus.aac.p.m4a","ms":161856},{"title":"Because Tomorrow Isn't Guaranteed (Won't You Be My Lady)","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/fe/a3/25/fea325d6-8955-5c6f-8122-b3b01c219610/mzaf_5818618356684552107.plus.aac.p.m4a","ms":173543},{"title":"A Light Inside","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/7a/ad/bd/7aadbd90-b834-c87d-9bc2-6e1920647dcb/mzaf_11768722118691675440.plus.aac.p.m4a","ms":108000},{"title":"As I Cry","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/4f/1c/bc/4f1cbcd4-acb0-539a-181b-009ad164e159/mzaf_12997662499785482493.plus.aac.p.m4a","ms":198697}],"links":[{"name":"Spotify","url":"https://open.spotify.com/search/Stargirl%20Mare%20Is%20It%20Already%20Over%3F"},{"name":"Apple Music","url":"https://music.apple.com/us/album/is-it-already-over-ep/1689310566"},{"name":"Deezer","url":"https://www.deezer.com/album/445297555"}]},{"title":"Sharpshooter 35 mm","artist":"Stargirl Mare","type":"single","date":"2023-05-26","cover":"https://cdn-images.dzcdn.net/images/cover/dafaa590e9385ed625343ef3b04c1fe8/1000x1000-000000-80-0-0.jpg","tracks":[{"title":"Sharpshooter 35 mm","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/61/24/a9/6124a908-5bd9-07bc-eff4-a87eb312ddfb/mzaf_11423177305604647606.plus.aac.p.m4a","ms":161856}],"links":[{"name":"Spotify","url":"https://open.spotify.com/search/Stargirl%20Mare%20Sharpshooter%2035%20mm"},{"name":"Apple Music","url":"https://music.apple.com/us/album/sharpshooter-35-mm-single/1689199664"},{"name":"Deezer","url":"https://www.deezer.com/album/445019695"}]},{"title":"just in case","artist":"plugp","type":"single","date":"2023-04-21","cover":"https://cdn-images.dzcdn.net/images/cover/6121b07f27b9abd97981f2b593a2ef7c/1000x1000-000000-80-0-0.jpg","tracks":[{"title":"just in case","preview":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/09/04/68/0904689f-d28c-b1c6-134a-68f6cdfe1cd4/mzaf_5813176688364157280.plus.aac.p.m4a","ms":138991}],"links":[{"name":"Spotify","url":"https://open.spotify.com/search/plugp%20just%20in%20case"},{"name":"Apple Music","url":"https://music.apple.com/us/album/just-in-case-single/1680296077"},{"name":"Deezer","url":"https://www.deezer.com/album/424536537"}]}]</script>
+<script src="app.js?v=17971207421797120742" defer></script>
 </body>
 </html>
