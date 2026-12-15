@@ -231,7 +231,9 @@ function beginPull() { if (mode === 'c' && s === 0) vG.scrollTop = 0; }
 function pullTo(p) {      // p = how far the finger has moved toward the other version (negative = wrong way: only stretches a little)
   if (busy) return;
   beginPull();
-  s = p >= 0 ? resist(p) : -Math.min(22, -p * 0.12);
+  s = p >= 0
+    ? (innerWidth <= 700 ? Math.min(p, SMAX()) : resist(p))
+    : -Math.min(22, -p * 0.12);
   paint();
   if (s >= threshold()) commit();           // pulled all the way: it gives way and carries on by itself, no need to let go
 }
