@@ -52,9 +52,18 @@ const fmt = (d) => { const t = new Date(d + 'T12:00:00'); return isNaN(t) ? d : 
 
 // ================= the ring =================
 const data = JSON.parse(document.getElementById('releases-data').textContent);
+const usedSlugs = new Set();
+const makeSlug = (s) => {
+  const base = String(s || 'release').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'release';
+  let slug = base, n = 2;
+  while (usedSlugs.has(slug)) slug = `${base}-${n++}`;
+  usedSlugs.add(slug);
+  return slug;
+};
 const releases = data.map((d) => ({
   href: d.links[0] && d.links[0].url, src: d.cover, alt: [d.artist, d.title].filter(Boolean).join(' \u2014 '),
   title: d.title || '', artist: d.artist || '', date: d.date || '', type: d.type || '',
+  slug: makeSlug(d.title),
 }));
 const N = releases.length;
 if (!N) throw new Error('no releases');
@@ -65,7 +74,7 @@ const step = 360 / K;
 const slots = Array.from({ length: K }, (_, j) => {
   const li = document.createElement('li');
   li.innerHTML = '<a target="_blank" rel="noopener"><span class="ring-reflection"><span class="ring-crop"><img draggable="false" decoding="async"></span></span></a>';
-  return { li, a: li.firstChild, img: li.querySelector('img'), spin: bindAprilSpin(li), m: null, j, rel: 0 };
+  return { li, a: li.firstChild, img: li.querySelector('img'), m: null, j, rel: 0 };
 });
 ring.replaceChildren(...slots.map((s) => s.li));
 ring.classList.add('ready');
@@ -119,10 +128,8 @@ function assign() {
     if (s.m !== m) {
       const r = releases[mod(m, N)];
       s.m = m;
-      s.spin.reset();
       s.li.dataset.artist = r.artist;
       s.img.src = r.src; s.img.alt = r.alt;
-      if (s.li.matches(':hover')) s.spin.start();
       s.a.href = r.href;
     }
   }
@@ -163,7 +170,7 @@ function paint() {
   if (mode === 'c') {
     setStretch(sx, sy);
     vG.style.transformOrigin = '50% 0%';
-    vC.style.transform = `translate3d(0, ${-s}px, 0)`;
+    vC.style.transform = s === 0 ? 'none' : `translate3d(0, ${-s}px, 0)`;
     vG.style.transform = `translate3d(0, ${H - s}px, 0) scale(${sxIn}, ${syIn})`;
   } else {
     setStretch(sxIn, syIn);
@@ -174,10 +181,20 @@ function paint() {
   // The page you are leaving blurs and fades as you pull; the one arriving starts blurred and sharpens as it lands.
   const bOut = RM ? 0 : 8 * smooth(0, 0.25 * H, sp);
   const bIn = RM ? 0 : 8 * (1 - smooth(0.2 * H, H, sp));
-  out.style.filter = bOut > 0.05 ? `blur(${bOut.toFixed(2)}px)` : 'none';
-  inn.style.filter = sp > 0 && bIn > 0.05 ? `blur(${bIn.toFixed(2)}px)` : 'none';
-  out.style.opacity = String(1 - 0.4 * smooth(0, 0.8 * H, sp));
-  inn.style.opacity = '1';
+  const outOpacity = String(1 - 0.4 * smooth(0, 0.8 * H, sp));
+  const outFilter = bOut > 0.05 ? `blur(${bOut.toFixed(2)}px)` : 'none';
+  const inFilter = sp > 0 && bIn > 0.05 ? `blur(${bIn.toFixed(2)}px)` : 'none';
+  // Never apply group effects to the carousel layer: filter/opacity flatten its 3D descendants.
+  // Apply the visual effects to each card plane instead, preserving the ring's perspective.
+  vC.style.setProperty('--carousel-blur', mode === 'c' ? outFilter : inFilter);
+  vC.style.setProperty('--carousel-alpha', mode === 'c' ? outOpacity : '1');
+  if (mode === 'c') {
+    vG.style.filter = inFilter;
+    vG.style.opacity = '1';
+  } else {
+    vG.style.filter = outFilter;
+    vG.style.opacity = outOpacity;
+  }
   const resting = sp < 0.5;
   inn.style.visibility = resting ? 'hidden' : 'visible';
   inn.inert = resting; out.inert = false;
@@ -286,14 +303,19 @@ info.addEventListener('keydown', (e) => {
   if (shownM !== null) openHL(mod(shownM, N));
 });
 
-// ----- pulling back from the grid: only when it is scrolled to the very top -----
+// ----- pulling back from the grid: a downward pull takes over once the grid reaches its top -----
 vG.addEventListener('pointerdown', (e) => {
-  if (e.pointerType !== 'mouse' || mode !== 'g' || busy || vG.scrollTop > 0) return;
-  gd = { x0: e.clientX, y0: e.clientY, active: false };
+  if (e.pointerType !== 'mouse' || mode !== 'g' || busy) return;
+  gd = { x0: e.clientX, y0: e.clientY, active: false, atTop: vG.scrollTop <= 0 };
   vt.reset(); vt.add(e.timeStamp, e.clientY);
 });
 vG.addEventListener('pointermove', (e) => {
   if (!gd) return;
+  if (!gd.atTop && vG.scrollTop <= 0) {
+    gd.atTop = true; gd.x0 = e.clientX; gd.y0 = e.clientY;
+    vt.reset(); vt.add(e.timeStamp, e.clientY);
+    return;
+  }
   const tx = e.clientX - gd.x0, ty = e.clientY - gd.y0;
   if (!gd.active && ty > 8 && ty > Math.abs(tx) * 1.2 && vG.scrollTop <= 0) { gd.active = true; vG.setPointerCapture(e.pointerId); }
   if (gd.active) { vt.add(e.timeStamp, e.clientY); pullTo(ty); }
@@ -314,17 +336,23 @@ vG.addEventListener('click', (e) => {
   openHL(+a.closest('li').dataset.i);
 });
 
-// touch screens: the browser scrolls the grid itself; we only step in when the grid is already at the top and the finger moves down
+// touch screens scroll the grid natively; a downward pull takes over as soon as it reaches the top
 vG.addEventListener('touchstart', (e) => {
   if (mode !== 'g' || busy || e.touches.length !== 1) { gt = null; return; }
   const t = e.touches[0];
-  gt = { x0: t.clientX, y0: t.clientY, atTop: vG.scrollTop <= 0, active: false };
+  gt = { x0: t.clientX, y0: t.clientY, active: false, atTop: vG.scrollTop <= 0 };
   vt.reset(); vt.add(e.timeStamp, t.clientY);
 }, { passive: true });
 vG.addEventListener('touchmove', (e) => {
-  if (!gt || !gt.atTop) return;
-  const t = e.touches[0], tx = t.clientX - gt.x0, ty = t.clientY - gt.y0;
-  if (!gt.active && ty > 8 && ty > Math.abs(tx) * 1.2) gt.active = true;
+  if (!gt) return;
+  const t = e.touches[0];
+  if (!gt.atTop && vG.scrollTop <= 0) {
+    gt.atTop = true; gt.x0 = t.clientX; gt.y0 = t.clientY;
+    vt.reset(); vt.add(e.timeStamp, t.clientY);
+    return;
+  }
+  const tx = t.clientX - gt.x0, ty = t.clientY - gt.y0;
+  if (!gt.active && ty > 8 && ty > Math.abs(tx) * 1.2 && vG.scrollTop <= 0) gt.active = true;
   if (gt.active) { if (e.cancelable) e.preventDefault(); vt.add(e.timeStamp, t.clientY); pullTo(ty); }
 }, { passive: false });
 function endGridTouch(cancelled) { if (gt && gt.active) { cancelled ? cancel() : pullEnd(); } gt = null; }
@@ -332,10 +360,8 @@ vG.addEventListener('touchend', () => endGridTouch(false));
 vG.addEventListener('touchcancel', () => endGridTouch(true));
 
 // ----- wheel / trackpad -----
-// The grid scrolls natively, always. The only wheel event it ever intercepts is a gesture that STARTS at the very top and goes up (pulling
-// back to the ring). A gesture is a run of wheel events with no pause longer than 180 ms, so scrolling up the grid and arriving at the top
-// inside one gesture does not start the pull: that takes a fresh gesture.
-let wheelAcc = 0, wheelTimer = null, lastWheel = 0, gestureAtTop = false;
+// The grid scrolls natively until an upward scroll reaches its top; further upward movement pulls back to the ring.
+let wheelAcc = 0, wheelTimer = null;
 function wheelPull(d) {
   if (busy) return;
   wheelAcc += d * 1.5;
@@ -345,11 +371,8 @@ function wheelPull(d) {
   wheelTimer = setTimeout(() => { wheelAcc = 0; pullEnd(); }, 160);           // the scrolling stopped before the end = let go: snap back
 }
 deck.addEventListener('wheel', (e) => {
-  const now = performance.now();
-  if (now - lastWheel > 180) gestureAtTop = vG.scrollTop <= 0;                // a new gesture starts after a pause
-  lastWheel = now;
   if (mode === 'g') {
-    if (!busy && gestureAtTop && vG.scrollTop <= 0 && e.deltaY < 0) { e.preventDefault(); wheelPull(-e.deltaY); }
+    if (!busy && vG.scrollTop <= 0 && e.deltaY < 0) { e.preventDefault(); wheelPull(-e.deltaY); }
     return;                                                                   // everything else: plain native scrolling
   }
   e.preventDefault();                                                         // the ring page does not scroll; it turns or pulls
@@ -364,8 +387,32 @@ const hl = document.getElementById('hl');
 const hlSheet = hl.querySelector('.hl-sheet'), hlCoverFrame = hl.querySelector('.hl-cover-frame'), hlCover = hl.querySelector('.hl-cover'), hlClose = hl.querySelector('.hl-close');
 const hlCoverSpin = bindAprilSpin(hlCoverFrame);
 const hlTracks = hl.querySelector('.hl-tracks'), hlLinks = hl.querySelector('.hl-links');
-let hlIdx = 0, hlLastFocus = null;
+const detailsBox = hl.querySelector('.tl-details'), detailsBody = hl.querySelector('.tl-details-body'), tipEl = document.getElementById('tl-tip');
+const moreBox = hl.querySelector('.hl-more'), moreTitle = hl.querySelector('.hl-more-title'), moreList = hl.querySelector('.hl-more-list');
+let hlIdx = 0, hlLastFocus = null, refreshMore = null;
 const isHLOpen = () => hl.classList.contains('open');
+
+function hideTip() { if (tipEl) { tipEl.classList.remove('show'); tipEl.hidden = true; } }
+function showTipFor(chip) {
+  const tracks = chip && chip.dataset.tracks;
+  if (!tracks || !tipEl) { hideTip(); return; }
+  tipEl.textContent = tracks;
+  tipEl.hidden = false;
+  const rect = chip.getBoundingClientRect(), tipRect = tipEl.getBoundingClientRect(), pad = 12;
+  const left = Math.max(pad, Math.min(innerWidth - tipRect.width - pad, rect.left + (rect.width - tipRect.width) / 2));
+  let top = rect.top - tipRect.height - 8;
+  if (top < pad) top = rect.bottom + 8;
+  tipEl.style.left = `${Math.round(left)}px`;
+  tipEl.style.top = `${Math.round(top)}px`;
+  tipEl.classList.add('show');
+}
+if (detailsBody) {
+  detailsBody.addEventListener('pointerover', (e) => { const chip = e.target.closest('.tl-chip[data-tracks]'); if (chip && !chip.contains(e.relatedTarget)) showTipFor(chip); });
+  detailsBody.addEventListener('pointerout', (e) => { const chip = e.target.closest('.tl-chip[data-tracks]'); if (chip && !chip.contains(e.relatedTarget)) hideTip(); });
+  detailsBody.addEventListener('focusin', (e) => { const chip = e.target.closest('.tl-chip[data-tracks]'); if (chip) showTipFor(chip); });
+  detailsBody.addEventListener('focusout', (e) => { if (e.target.closest('.tl-chip[data-tracks]')) hideTip(); });
+}
+hlSheet.addEventListener('scroll', hideTip, { passive: true });
 
 const ICON = {
   play: '<svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l12-7.2a1 1 0 0 0 0-1.72l-12-7.2A1 1 0 0 0 7 4.8z"/></svg>',
@@ -454,13 +501,19 @@ function setAccent(rgb) {
 }
 
 const clock = (ms) => { const t = Math.round(ms / 1000); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+const PREVIEW_SECONDS = 30;
 
 // ----- 30 second previews, streamed straight from Apple Music (nothing is stored on this site) -----
 const audio = new Audio();
 audio.preload = 'none';
-let nowPlaying = null;                      // the track row that is playing or paused
+let nowPlaying = null, scrubbing = false, activeProg = null;
 function clearPlaying() {
-  if (nowPlaying) { nowPlaying.classList.remove('playing', 'paused'); nowPlaying.style.removeProperty('--p'); }
+  if (nowPlaying) {
+    nowPlaying.classList.remove('playing', 'paused');
+    nowPlaying.style.removeProperty('--p');
+    const duration = nowPlaying.querySelector('.trk-d');
+    if (duration) duration.textContent = nowPlaying.dataset.fullTime || '';
+  }
   nowPlaying = null;
 }
 function stopAudio() { audio.pause(); audio.removeAttribute('src'); audio.load(); clearPlaying(); }
@@ -475,19 +528,51 @@ function playRow(row) {
   clearPlaying();
   nowPlaying = row;
   row.classList.add('playing');
+  const duration = row.querySelector('.trk-d');
+  if (duration) duration.textContent = clock(PREVIEW_SECONDS * 1000);
   audio.src = url;
   audio.play().catch(() => { clearPlaying(); });
 }
-audio.addEventListener('timeupdate', () => { if (nowPlaying && audio.duration) nowPlaying.style.setProperty('--p', (audio.currentTime / audio.duration).toFixed(4)); });
+audio.addEventListener('timeupdate', () => {
+  if (nowPlaying) {
+    const duration = nowPlaying.querySelector('.trk-d');
+    if (duration) duration.textContent = clock(Math.max(0, PREVIEW_SECONDS - audio.currentTime) * 1000);
+    if (!scrubbing && audio.duration) nowPlaying.style.setProperty('--p', (audio.currentTime / audio.duration).toFixed(4));
+  }
+});
 audio.addEventListener('ended', () => {     // roll on to the next track that has a preview
   const rows = [...hlTracks.children], i = rows.indexOf(nowPlaying);
   const next = rows.slice(i + 1).find((r) => r.dataset.preview);
   clearPlaying();
   if (next) playRow(next);
 });
-hlTracks.addEventListener('click', (e) => { const row = e.target.closest('li'); if (row && row.dataset.preview) playRow(row); });
+function seekToPointer(prog, clientX) {
+  if (!nowPlaying || !isFinite(audio.duration) || audio.duration <= 0) return;
+  const rect = prog.getBoundingClientRect();
+  const ratio = rect.width > 0 ? Math.min(1, Math.max(0, (clientX - rect.left) / rect.width)) : 0;
+  nowPlaying.style.setProperty('--p', ratio.toFixed(4));
+  audio.currentTime = ratio * audio.duration;
+}
+hlTracks.addEventListener('pointerdown', (e) => {
+  const prog = e.target.closest('.prog');
+  if (!prog || prog.closest('li') !== nowPlaying) return;
+  e.preventDefault(); e.stopPropagation();
+  scrubbing = true; activeProg = prog;
+  prog.setPointerCapture(e.pointerId);
+  seekToPointer(prog, e.clientX);
+});
+hlTracks.addEventListener('pointermove', (e) => { if (scrubbing && activeProg) seekToPointer(activeProg, e.clientX); });
+const endScrub = () => { scrubbing = false; activeProg = null; };
+hlTracks.addEventListener('pointerup', endScrub);
+hlTracks.addEventListener('pointercancel', endScrub);
+hlTracks.addEventListener('click', (e) => {
+  if (e.target.closest('.prog')) { e.stopPropagation(); return; }
+  const row = e.target.closest('li');
+  if (row && row.dataset.preview) playRow(row);
+});
 
 function fillHL(i) {
+  hideTip();
   stopAudio();
   const d = data[i], r = releases[i];
   hl.style.setProperty('--cover', `url("${d.cover}")`);
@@ -524,42 +609,200 @@ function fillHL(i) {
     } else {
       const num = document.createElement('span'); num.className = 'trk-n'; num.textContent = String(n + 1); li.append(num);
     }
-    const name = document.createElement('span'); name.className = 'trk-t'; name.textContent = t.title; li.append(name);
-    const dur = document.createElement('span'); dur.className = 'trk-d'; dur.textContent = t.ms ? clock(t.ms) : ''; li.append(dur);
+    const wrap = document.createElement('span'); wrap.className = 'trk-title-wrap';
+    const name = document.createElement('span'); name.className = 'trk-t'; name.textContent = t.title; wrap.append(name);
+    if (t.explicit) {
+      const ex = document.createElement('span'); ex.className = 'trk-e'; ex.title = 'Explicit'; ex.setAttribute('aria-label', 'Explicit'); ex.textContent = 'E';
+      wrap.append(ex);
+    }
+    li.append(wrap);
+    const dur = document.createElement('span'); dur.className = 'trk-d'; dur.textContent = t.ms ? clock(t.ms) : ''; li.dataset.fullTime = dur.textContent; li.append(dur);
     const prog = document.createElement('span'); prog.className = 'prog'; li.append(prog);
     return li;
   }));
-  hlLinks.replaceChildren(...d.links.map((l) => {
+  hlLinks.classList.remove('expanded');
+  const links = d.links.filter((l) => l.name !== 'All platforms');
+  const primaryNames = ['Spotify', 'Apple Music', 'YouTube Music'];
+  links.sort((a, b) => {
+    const ai = primaryNames.indexOf(a.name), bi = primaryNames.indexOf(b.name);
+    return (ai < 0 ? primaryNames.length : ai) - (bi < 0 ? primaryNames.length : bi);
+  });
+  const items = links.map((l, i) => {
     const li = document.createElement('li'), a = document.createElement('a');
     a.href = l.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = l.name;
-    if (l.name === 'All platforms') a.dataset.all = '1';
+    if (i >= 3) {
+      li.dataset.extra = '1';
+      li.style.animationDelay = `${(i - 3) * 35}ms`;
+    }
     li.append(a); return li;
-  }));
+  });
+  if (items.length > 3) {
+    const li = document.createElement('li'), more = document.createElement('button');
+    more.type = 'button'; more.className = 'hl-more'; more.textContent = 'More';
+    li.dataset.moreItem = '1';
+    li.style.animationDelay = `${(items.length - 3) * 35}ms`;
+    more.setAttribute('aria-expanded', 'false');
+    more.addEventListener('click', () => {
+      const moving = [hlTracks, hl.querySelector('.hl-foot')].filter(Boolean);
+      const before = moving.map((el) => el.getBoundingClientRect().top);
+      const expanded = !hlLinks.classList.contains('expanded');
+      hlLinks.classList.toggle('expanded', expanded);
+      more.textContent = expanded ? 'Less' : 'More';
+      more.setAttribute('aria-expanded', String(expanded));
+      if (!RM) moving.forEach((el, n) => {
+        const shift = before[n] - el.getBoundingClientRect().top;
+        if (Math.abs(shift) < 1) return;
+        el.animate(
+          [{ transform: `translateY(${shift}px)` }, { transform: 'translateY(0)' }],
+          { duration: 420, easing: 'cubic-bezier(.2, .75, .25, 1)' },
+        );
+      });
+    });
+    li.append(more); items.push(li);
+  }
+  hlLinks.replaceChildren(...items);
+
+  if (detailsBox && detailsBody) {
+    detailsBox.open = false;
+    const sections = [];
+    const showTrackHint = /^(album|ep)$/i.test(d.type || '');
+    const people = new Map();
+    const addPerson = (key, label, trackTitle) => {
+      if (!people.has(key)) people.set(key, { label, tracks: new Set() });
+      if (trackTitle) people.get(key).tracks.add(trackTitle);
+    };
+    for (const t of d.tracks || []) {
+      for (const w of t.writers || []) if (w?.name) addPerson(`writer:${w.name}:${(w.role || []).join(',')}`, `${w.name} (${(w.role || []).join(', ') || 'writer'})`, t.title);
+      for (const c of t.credits || []) if (c?.name) addPerson(`credit:${c.name}:${(c.role || []).join(',')}`, `${c.name} (${(c.role || []).join(', ') || 'credit'})`, t.title);
+    }
+    if (people.size) {
+      const sec = document.createElement('section');
+      const h = document.createElement('h3'); h.className = 'tl-sec-title'; h.textContent = 'Writers & Credits';
+      const ul = document.createElement('ul'); ul.className = 'tl-chips';
+      for (const entry of people.values()) {
+        const li = document.createElement('li'); li.className = 'tl-chip'; li.textContent = entry.label;
+        if (showTrackHint && entry.tracks.size) {
+          const list = [...entry.tracks].join(' \u00b7 ');
+          li.dataset.tracks = list; li.tabIndex = 0; li.setAttribute('aria-label', `${entry.label} — ${list}`);
+        }
+        ul.append(li);
+      }
+      sec.append(h, ul); sections.push(sec);
+    }
+    const infoEntries = [['Genre', d.genre], ['© Line', d.cLine]].filter(([, val]) => Boolean(val));
+    if (infoEntries.length) {
+      const dl = document.createElement('dl'); dl.className = 'tl-kv';
+      for (const [label, val] of infoEntries) {
+        const item = document.createElement('div');
+        const dt = document.createElement('dt'); dt.textContent = label;
+        const dd = document.createElement('dd'); dd.textContent = val;
+        item.append(dt, dd); dl.append(item);
+      }
+      sections.push(dl);
+    }
+    detailsBody.replaceChildren(...sections);
+    detailsBox.hidden = sections.length === 0;
+  }
+
+  if (moreBox && moreTitle && moreList) {
+    const artistKey = (d.artist || '').trim().toLowerCase();
+    const others = data
+      .map((item, idx) => ({ item, idx }))
+      .filter(({ item, idx }) => idx !== i && artistKey && (item.artist || '').trim().toLowerCase() === artistKey);
+    if (others.length) {
+      let expanded = false;
+      const head = moreBox.querySelector('.hl-more-head') || (() => {
+        const div = document.createElement('div');
+        div.className = 'hl-more-head';
+        moreTitle.replaceWith(div);
+        div.append(moreTitle);
+        return div;
+      })();
+      let toggle = head.querySelector('.hl-more-toggle');
+      if (!toggle) {
+        toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'hl-more-toggle';
+        head.append(toggle);
+      }
+      moreTitle.textContent = `More by ${d.artist}`;
+      const renderMore = () => {
+        const limit = innerWidth <= 760 ? 3 : 2;
+        const shown = expanded ? others : others.slice(0, limit);
+        moreList.replaceChildren(...shown.map(({ item, idx }) => {
+          const li = document.createElement('li');
+          li.dataset.artist = item.artist || '';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.addEventListener('click', () => {
+            hlIdx = idx;
+            hl.classList.add('swap');
+            if (releases[idx]?.slug) history.replaceState(null, '', '#' + releases[idx].slug);
+            setTimeout(() => { fillHL(idx); hlSheet.scrollTop = 0; hl.classList.remove('swap'); }, 200);
+          });
+          const cov = document.createElement('span'); cov.className = 'hl-more-cover';
+          const img = document.createElement('img'); img.src = item.cover; img.alt = item.title; img.decoding = 'async'; img.draggable = false;
+          cov.append(img);
+          const name = document.createElement('span'); name.className = 'hl-more-name'; name.textContent = item.title;
+          coverColour(item.cover).then((rgb) => {
+            if (rgb) btn.style.setProperty('--release-accent', `rgb(${rgb.join(', ')})`);
+          });
+          const year = document.createElement('span'); year.className = 'hl-more-year'; year.textContent = item.date ? item.date.slice(0, 4) : '';
+          btn.append(cov, name, year);
+          li.append(btn);
+          bindAprilSpin(li);
+          return li;
+        }));
+        toggle.hidden = others.length <= limit;
+        toggle.textContent = expanded ? 'Show less' : 'Show more';
+      };
+      toggle.onclick = () => { expanded = !expanded; renderMore(); };
+      refreshMore = renderMore;
+      renderMore();
+      moreBox.hidden = false;
+    } else {
+      refreshMore = null;
+      moreList.replaceChildren();
+      moreBox.hidden = true;
+    }
+  }
 }
 const fmtLong = (d) => { const t = new Date(d + 'T12:00:00'); return isNaN(t) ? d : t.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }); };
-function openHL(i) {
+function openHL(i, syncHash = true) {
   hlIdx = i; hlLastFocus = document.activeElement;
   fillHL(i);
   hlSheet.scrollTop = 0;
   void hl.offsetWidth; // commit the hidden state so the opening opacity transition can run
   hl.classList.add('open');
-  deck.classList.add('hl-background-blur');
   deck.inert = true;
   hlSheet.focus({ preventScroll: true });          // focus the sheet itself, so no button shows a focus ring
+  if (syncHash && releases[i]?.slug) history.replaceState(null, '', '#' + releases[i].slug);
 }
-function closeHL() {
+function closeHL(syncHash = true) {
   if (!isHLOpen()) return;
+  hideTip();
   stopAudio();
   hl.classList.remove('open');
-  deck.classList.remove('hl-background-blur');
   deck.inert = false;
+  if (syncHash && location.hash) history.replaceState(null, '', location.pathname + location.search);
   if (hlLastFocus && hlLastFocus.focus) hlLastFocus.focus({ preventScroll: true });
 }
 function stepHL(dir) {            // left / right arrow: browse the other releases without closing
   hlIdx = mod(hlIdx + dir, N);
   hl.classList.add('swap');
+  if (releases[hlIdx]?.slug) history.replaceState(null, '', '#' + releases[hlIdx].slug);
   setTimeout(() => { fillHL(hlIdx); hl.classList.remove('swap'); }, 200);
 }
+function openFromHash() {
+  const slug = location.hash.slice(1);
+  if (!slug) { if (isHLOpen()) closeHL(false); return; }
+  const idx = releases.findIndex((r) => r.slug === slug);
+  if (idx !== -1) {
+    angle = -idx * step; target = null; setRing(); assign();
+    openHL(idx, false);
+  }
+}
+addEventListener('hashchange', openFromHash);
 hlClose.addEventListener('click', closeHL);
 setTimeout(() => { let k = 0; const next = () => { if (k < N) coverColour(data[k++].cover).then(() => setTimeout(next, 60)); }; next(); }, 4000);
 hl.addEventListener('click', (e) => { if (e.target === hl || e.target.classList.contains('hl-glow')) closeHL(); });   // a click outside the sheet closes it
@@ -573,7 +816,6 @@ addEventListener('keydown', (e) => {
     return;
   }
   if (busy) return;
-  if (e.repeat && mode === 'g') return;       // holding Up to scroll the grid must not carry on into the switch
   if (mode === 'c') {
     if (e.key === 'ArrowRight') { goTo(frontM() + 1); idleAt = performance.now(); }
     else if (e.key === 'ArrowLeft') { goTo(frontM() - 1); idleAt = performance.now(); }
@@ -601,7 +843,9 @@ function tick(t) {
   requestAnimationFrame(tick);
 }
 layout();
-addEventListener('resize', layout);
+addEventListener('resize', () => { layout(); if (isHLOpen() && refreshMore) refreshMore(); });
 setRing();
 assign();   // fill the slots right away, don't wait for the first animation frame
+openFromHash();
+document.documentElement.classList.remove('js-booting');
 requestAnimationFrame(tick);
